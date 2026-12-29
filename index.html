@@ -49,6 +49,7 @@ footer{border-top:1px solid var(--line);padding-top:2rem;padding-bottom:2rem;col
 .impression-placeholder{aspect-ratio:4/3;min-width:0;display:grid;place-items:center;overflow:hidden;border:1px solid var(--line);border-radius:4px;background:linear-gradient(135deg,var(--raised),var(--line));color:var(--soft)}
 .impression-placeholder span{font:500 1rem/1 var(--body);letter-spacing:.08em}
 @media(max-width:48rem){.impressions-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}}
+.teacher-photo{margin-top:1rem;width:100%;aspect-ratio:4/3}
 
 body{overflow-x:clip}
 #hero,#probe{position:relative;isolation:isolate;overflow:hidden;width:100vw;margin-left:calc(50% - 50vw);padding-left:max(1.25rem,env(safe-area-inset-left),calc(50vw - 28.75rem));padding-right:max(1.25rem,env(safe-area-inset-right),calc(50vw - 28.75rem))}#hero{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center}#probe{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center}
@@ -133,8 +134,8 @@ li b{min-width:7rem}
 <section id="schule">
 <h2>Deine Lehrer</h2>
 <div class="two">
-<div><h3>Vardan Khachatrian</h3><p>Großmeister, 10. Dan Kung Fu</p></div>
-<div><h3>Kerstin Laux</h3><p>Schulleitung, 4. Dan Kung Fu</p></div>
+<div><h3>Vardan Khachatrian</h3><p>Großmeister, 10. Dan Kung Fu</p><div class="impression-placeholder teacher-photo" role="img" aria-label="Platzhalter für ein Porträt von Vardan Khachatrian"><span>Bild Vardan</span></div></div>
+<div><h3>Kerstin Laux</h3><p>Schulleitung, 4. Dan Kung Fu</p><div class="impression-placeholder teacher-photo" role="img" aria-label="Platzhalter für ein Porträt von Kerstin Laux"><span>Bild Kerstin</span></div></div>
 </div>
 </section>
 <!-- Sektion 4: Probetraining -->
@@ -184,6 +185,10 @@ document.addEventListener('DOMContentLoaded',()=>{
   const impressionFrames=gsap.utils.toArray('#impressionen .impression-placeholder');
   if(impressionFrames.length){
     gsap.from(impressionFrames,{y:34,opacity:0,duration:.85,ease:'power3.out',stagger:.12,scrollTrigger:{trigger:'#impressionen .impressions-grid',start:'top 82%',toggleActions:'restart none restart none'}});
+  }
+  const teacherFrames=gsap.utils.toArray('#schule .teacher-photo');
+  if(teacherFrames.length){
+    gsap.from(teacherFrames,{y:34,opacity:0,duration:.85,ease:'power3.out',stagger:.12,scrollTrigger:{trigger:'#schule .two',start:'top 82%',toggleActions:'restart none restart none'}});
   }
   document.querySelectorAll('#kurse .two>div,#probe>p,#schule .two>div,#kontakt .two>div').forEach((item,index)=>{
     item.classList.add('gsap-content');
