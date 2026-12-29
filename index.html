@@ -180,7 +180,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     mask.className='gsap-heading-mask';
     mask.appendChild(inner);
     heading.appendChild(mask);
-    gsap.from(inner,{yPercent:110,filter:'blur(6px)',duration:.9,ease:'power3.out',scrollTrigger:{trigger:heading,start:'top 88%',once:true}});
+    gsap.from(inner,{yPercent:110,filter:'blur(6px)',duration:.9,ease:'power3.out',scrollTrigger:{trigger:heading,start:'top 88%',toggleActions:'restart none restart none'}});
   });
   const impressionFrames=gsap.utils.toArray('#impressionen .impression-placeholder');
   if(impressionFrames.length){
@@ -192,7 +192,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   }
   document.querySelectorAll('#kurse .two>div,#probe>p,#schule .two>div,#kontakt .two>div').forEach((item,index)=>{
     item.classList.add('gsap-content');
-    gsap.from(item,{y:28,opacity:0,duration:.85,ease:'power2.out',delay:(index%2)*.12,scrollTrigger:{trigger:item,start:'top 91%',once:true}});
+    gsap.from(item,{y:28,opacity:0,duration:.85,ease:'power2.out',delay:(index%2)*.12,scrollTrigger:{trigger:item,start:'top 91%',toggleActions:'restart none restart none'}});
   });
   ScrollTrigger.refresh();
 });
