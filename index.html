@@ -181,6 +181,10 @@ document.addEventListener('DOMContentLoaded',()=>{
     heading.appendChild(mask);
     gsap.from(inner,{yPercent:110,filter:'blur(6px)',duration:.9,ease:'power3.out',scrollTrigger:{trigger:heading,start:'top 88%',once:true}});
   });
+  const impressionFrames=gsap.utils.toArray('#impressionen .impression-placeholder');
+  if(impressionFrames.length){
+    gsap.from(impressionFrames,{y:34,opacity:0,duration:.85,ease:'power3.out',stagger:.12,scrollTrigger:{trigger:'#impressionen .impressions-grid',start:'top 82%',once:true}});
+  }
   document.querySelectorAll('#kurse .two>div,#probe>p,#schule .two>div,#kontakt .two>div').forEach((item,index)=>{
     item.classList.add('gsap-content');
     gsap.from(item,{y:28,opacity:0,duration:.85,ease:'power2.out',delay:(index%2)*.12,scrollTrigger:{trigger:item,start:'top 91%',once:true}});
