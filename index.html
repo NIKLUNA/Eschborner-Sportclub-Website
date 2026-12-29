@@ -45,6 +45,11 @@ ul{list-style:none;padding:0}
 li{display:flex;flex-wrap:wrap;gap:0 1rem;font-variant-numeric:tabular-nums}
 li b{font-weight:600;min-width:7.5rem}
 footer{border-top:1px solid var(--line);padding-top:2rem;padding-bottom:2rem;color:var(--soft)}
+.impressions-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;margin-top:1.5rem}
+.impression-placeholder{aspect-ratio:4/3;min-width:0;display:grid;place-items:center;overflow:hidden;border:1px solid var(--line);border-radius:4px;background:linear-gradient(135deg,var(--raised),var(--line));color:var(--soft)}
+.impression-placeholder span{font:500 1rem/1 var(--body);letter-spacing:.08em}
+@media(max-width:48rem){.impressions-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}}
+
 body{overflow-x:clip}
 #hero,#probe{position:relative;isolation:isolate;overflow:hidden;width:100vw;margin-left:calc(50% - 50vw);padding-left:max(1.25rem,env(safe-area-inset-left),calc(50vw - 28.75rem));padding-right:max(1.25rem,env(safe-area-inset-right),calc(50vw - 28.75rem))}#hero{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center}#probe{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center}
 #hero .btn{align-self:flex-start}
@@ -115,6 +120,14 @@ li b{min-width:7rem}
 <!-- Sektion 4: Impressionen -->
 <section id="impressionen">
 <h2>Impressionen</h2>
+<div class="impressions-grid" aria-label="Bildergalerie">
+<div class="impression-placeholder" role="img" aria-label="Platzhalter für Bild 1"><span>Bild 01</span></div>
+<div class="impression-placeholder" role="img" aria-label="Platzhalter für Bild 2"><span>Bild 02</span></div>
+<div class="impression-placeholder" role="img" aria-label="Platzhalter für Bild 3"><span>Bild 03</span></div>
+<div class="impression-placeholder" role="img" aria-label="Platzhalter für Bild 4"><span>Bild 04</span></div>
+<div class="impression-placeholder" role="img" aria-label="Platzhalter für Bild 5"><span>Bild 05</span></div>
+<div class="impression-placeholder" role="img" aria-label="Platzhalter für Bild 6"><span>Bild 06</span></div>
+</div>
 </section>
 <!-- Sektion 5: Trainer -->
 <section id="schule">
