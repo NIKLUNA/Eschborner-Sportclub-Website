@@ -21,8 +21,8 @@ a{color:var(--accent);text-underline-offset:.2em}
 a:hover{text-decoration-thickness:2px}
 a:active,button:active{opacity:.7}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-header{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem;padding-top:1.25rem;padding-bottom:1.25rem;background:var(--base);border-bottom:1px solid var(--line);transition:transform .25s,opacity .25s}header.nav-hidden{transform:translateY(-100%);opacity:0;pointer-events:none}
-nav{display:flex;flex-wrap:wrap;gap:1.25rem}
+header{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.5rem;padding-top:1.25rem;padding-bottom:1.25rem;background:var(--base);border-bottom:1px solid var(--line);transition:transform .25s,opacity .25s}header.nav-hidden{transform:translateY(-100%);opacity:0;pointer-events:none}
+nav{display:flex;flex-wrap:wrap;justify-content:space-between;width:100%;gap:1.25rem}
 nav a{color:var(--text);text-decoration:none}
 nav a:hover{text-decoration:underline}
 section{min-height:100vh;min-height:100svh;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:center;padding-top:calc(var(--s)*.75);padding-bottom:calc(var(--s)*.75);border-bottom:1px solid var(--line)}
@@ -48,7 +48,7 @@ footer{border-top:1px solid var(--line);padding-top:2rem;padding-bottom:2rem;col
 body{overflow-x:clip}
 #hero,#probe{position:relative;isolation:isolate;overflow:hidden;width:100vw;margin-left:calc(50% - 50vw);padding-left:max(1.25rem,env(safe-area-inset-left),calc(50vw - 28.75rem));padding-right:max(1.25rem,env(safe-area-inset-right),calc(50vw - 28.75rem))}#hero{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center}#probe{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center}
 #hero .btn{align-self:flex-start}
-#hero video,#probe video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.3;z-index:-1;pointer-events:none}
+#hero .hero-image,#probe video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.3;z-index:-1;pointer-events:none}
 @media(min-width:48rem) and (max-width:74rem){body{font-size:1.125rem}}
 @media(max-width:32rem){.day{grid-template-columns:1fr}.btn{width:100%;text-align:center}#hero .btn{align-self:stretch}nav{width:100%;justify-content:space-between;gap:.5rem}nav a{padding:.5rem 0}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
@@ -56,14 +56,13 @@ body{overflow-x:clip}
 </head>
 <body>
 <header class="w">
-<strong>Eschborner Sportclub</strong>
-<nav><a href="#kurse">Kurse</a><a href="#zeiten">Zeiten</a><a href="#schule">Schule</a><a href="#kontakt">Kontakt</a></nav>
+<nav><a href="#hero">Home</a><a href="#kontakt">Kontakt</a></nav>
 </header>
 <main class="w">
 <!-- Sektion 1: Hero -->
 <section id="hero">
-<!-- Hintergrundvideo: assets/dojo.mp4 -->
-<video src="assets/dojo.mp4" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
+<!-- Hintergrundbild: assets/dojo.jpg -->
+<img class="hero-image" src="assets/dojo.jpg" alt="" aria-hidden="true">
 <h1>Tibetisches Kung Fu in Eschborn</h1>
 <p class="lead">Für Kinder ab 4 Jahren, Teenager und Erwachsene. Ruhiger werden, sicherer auftreten, beweglich bleiben.</p>
 <a class="btn" href="#probe">Kostenlos zur Probe trainieren</a>
@@ -111,7 +110,10 @@ body{overflow-x:clip}
 <section id="kontakt">
 <h2>Kontakt und Anfahrt</h2>
 <div class="two">
-<div><p>Götzenstr. 57<br>65760 Eschborn</p><p><a href="https://maps.app.goo.gl/AkdXBhi1CkQz2W6W6" target="_blank" rel="noopener">Route planen</a></p></div>
+<div><p>Götzenstr. 57<br>65760 Eschborn</p><p><a href="https://maps.app.goo.gl/QiBqp7kEhx2LQnTV6" target="_blank" rel="noopener">Route planen</a></p>
+<p style="margin-top:1.75rem">Parkmöglichkeiten</p>
+<p>Option 1: <a href="https://maps.app.goo.gl/sjYd1iGqKftu8kuj7" target="_blank" rel="noopener">Google Maps</a></p>
+<p>Option 2 (mit Ladesäulen): <a href="https://maps.app.goo.gl/NhFgAwvgJLcRz2AaA" target="_blank" rel="noopener">Google Maps</a></p></div>
 <div><p><a href="tel:+491638689569">0163 86 89 569</a><br><a href="tel:+4915237142643">01523 71 42 643</a><br><a href="mailto:info@eschborner-sportclub.de">info@eschborner-sportclub.de</a></p></div>
 </div>
 </section>
