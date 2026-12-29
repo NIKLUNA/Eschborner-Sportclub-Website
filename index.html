@@ -61,16 +61,10 @@ section{scroll-snap-align:none}
 #hero,#probe{min-height:100svh}
 }
 /* GSAP typography and scroll motion */
-.hero-title-nowrap{white-space:nowrap}\n.gsap-word{display:inline-block;will-change:transform,opacity}
+.hero-title-nowrap{white-space:nowrap}
 .gsap-heading-mask{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.08em}
 .gsap-heading-inner{display:inline-block;will-change:transform,filter}
 .gsap-content{will-change:transform,opacity}
-.drift-word{position:absolute;z-index:-1;pointer-events:none;user-select:none;font:clamp(4rem,13vw,10rem)/.9 var(--head);letter-spacing:-.06em;color:var(--accent);opacity:.055;white-space:nowrap;right:2vw;top:18%;will-change:transform}
-#zeiten .drift-word{top:auto;bottom:8%;right:1vw}
-#probe .drift-word{top:12%;left:3vw;right:auto}
-#schule .drift-word{top:auto;bottom:12%}
-#kontakt .drift-word{top:12%;right:2vw}
-@media(max-width:48rem){.drift-word{font-size:clamp(3.5rem,18vw,6rem);top:8%;right:1rem}#zeiten .drift-word{bottom:2%}}
 @media(prefers-reduced-motion:reduce){.gsap-word,.gsap-heading-inner,.gsap-content,.drift-word{will-change:auto;transform:none!important;filter:none!important;opacity:1!important}}
 @media (max-width:48rem){
 .day{grid-template-columns:1fr;gap:.35rem}
@@ -173,23 +167,6 @@ document.addEventListener('DOMContentLoaded',()=>{
   document.querySelectorAll('#kurse .two>div,#probe>p,#schule .two>div,#kontakt .two>div').forEach((item,index)=>{
     item.classList.add('gsap-content');
     gsap.from(item,{y:28,opacity:0,duration:.85,ease:'power2.out',delay:(index%2)*.12,scrollTrigger:{trigger:item,start:'top 91%',once:true}});
-  });
-  const driftItems=[
-    ['#kurse','Respekt'],
-    ['#zeiten','Disziplin'],
-    ['#probe','Selbstvertrauen'],
-    ['#schule','Haltung'],
-    ['#kontakt','Gemeinschaft']
-  ];
-  driftItems.forEach(([selector,label])=>{
-    const section=document.querySelector(selector);
-    if(!section)return;
-    const word=document.createElement('span');
-    word.className='drift-word';
-    word.setAttribute('aria-hidden','true');
-    word.textContent=label;
-    section.prepend(word);
-    gsap.fromTo(word,{y:-24},{y:48,ease:'none',scrollTrigger:{trigger:section,start:'top bottom',end:'bottom top',scrub:1}});
   });
   ScrollTrigger.refresh();
 });
