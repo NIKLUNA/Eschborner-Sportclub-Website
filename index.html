@@ -60,6 +60,18 @@ section{scroll-snap-align:none}
 @media (pointer:coarse){
 #hero,#probe{min-height:100svh}
 }
+/* GSAP typography and scroll motion */
+.gsap-word{display:inline-block;will-change:transform,opacity}
+.gsap-heading-mask{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.08em}
+.gsap-heading-inner{display:inline-block;will-change:transform,filter}
+.gsap-content{will-change:transform,opacity}
+.drift-word{position:absolute;z-index:-1;pointer-events:none;user-select:none;font:clamp(4rem,13vw,10rem)/.9 var(--head);letter-spacing:-.06em;color:var(--accent);opacity:.055;white-space:nowrap;right:2vw;top:18%;will-change:transform}
+#zeiten .drift-word{top:auto;bottom:8%;right:1vw}
+#probe .drift-word{top:12%;left:3vw;right:auto}
+#schule .drift-word{top:auto;bottom:12%}
+#kontakt .drift-word{top:12%;right:2vw}
+@media(max-width:48rem){.drift-word{font-size:clamp(3.5rem,18vw,6rem);top:8%;right:1rem}#zeiten .drift-word{bottom:2%}}
+@media(prefers-reduced-motion:reduce){.gsap-word,.gsap-heading-inner,.gsap-content,.drift-word{will-change:auto;transform:none!important;filter:none!important;opacity:1!important}}
 @media (max-width:48rem){
 .day{grid-template-columns:1fr;gap:.35rem}
 .plan{padding:0 1rem}
@@ -134,6 +146,56 @@ li b{min-width:7rem}
 </section>
 </main>
 <footer class="w">© Eschborner Sportclub. Impressum und Datenschutz (in der fertigen Seite verlinkt).</footer>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/ScrollTrigger.min.js" defer></script>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches||!window.gsap||!window.ScrollTrigger)return;
+  gsap.registerPlugin(ScrollTrigger);
+  const heroTitle=document.querySelector('#hero h1');
+  if(heroTitle){
+    const words=heroTitle.textContent.trim().split(/\\s+/);
+    heroTitle.innerHTML=words.map(word=>'<span class="gsap-word">'+word+'</span>').join(' ');
+    gsap.from(heroTitle.querySelectorAll('.gsap-word'),{yPercent:115,opacity:0,rotate:2,duration:1.05,ease:'power3.out',stagger:.13,delay:.12});
+  }
+  gsap.from('#hero .lead',{y:24,opacity:0,filter:'blur(5px)',duration:.9,ease:'power2.out',delay:.65});
+  gsap.from('#hero .btn',{y:18,opacity:0,duration:.8,ease:'power2.out',delay:.85});
+  gsap.from('#hero .note',{y:18,opacity:0,duration:.8,ease:'power2.out',delay:1.05});
+  document.querySelectorAll('main section:not(#hero) h2').forEach(heading=>{
+    const inner=document.createElement('span');
+    inner.className='gsap-heading-inner';
+    inner.textContent=heading.textContent;
+    heading.textContent='';
+    const mask=document.createElement('span');
+    mask.className='gsap-heading-mask';
+    mask.appendChild(inner);
+    heading.appendChild(mask);
+    gsap.from(inner,{yPercent:110,filter:'blur(6px)',duration:.9,ease:'power3.out',scrollTrigger:{trigger:heading,start:'top 88%',once:true}});
+  });
+  document.querySelectorAll('#kurse .two>div,#probe>p,#schule .two>div,#kontakt .two>div').forEach((item,index)=>{
+    item.classList.add('gsap-content');
+    gsap.from(item,{y:28,opacity:0,duration:.85,ease:'power2.out',delay:(index%2)*.12,scrollTrigger:{trigger:item,start:'top 91%',once:true}});
+  });
+  const driftItems=[
+    ['#kurse','Respekt'],
+    ['#zeiten','Disziplin'],
+    ['#probe','Selbstvertrauen'],
+    ['#schule','Haltung'],
+    ['#kontakt','Gemeinschaft']
+  ];
+  driftItems.forEach(([selector,label])=>{
+    const section=document.querySelector(selector);
+    if(!section)return;
+    const word=document.createElement('span');
+    word.className='drift-word';
+    word.setAttribute('aria-hidden','true');
+    word.textContent=label;
+    section.prepend(word);
+    gsap.fromTo(word,{y:-24},{y:48,ease:'none',scrollTrigger:{trigger:section,start:'top bottom',end:'bottom top',scrub:1}});
+  });
+  ScrollTrigger.refresh();
+});
+</script>
 <script>
 const header=document.querySelector('header');
 const hero=document.querySelector('#hero');
