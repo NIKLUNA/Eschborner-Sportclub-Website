@@ -165,35 +165,31 @@ document.addEventListener('DOMContentLoaded',()=>{
   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches||!window.gsap||!window.ScrollTrigger)return;
   gsap.registerPlugin(ScrollTrigger);
 
-  // Bidirektionales Parallax: horizontal und vertikal, auch in der Hero-Sektion.
-  // scrub koppelt die Bewegung direkt an die Scrollposition und funktioniert
-  // deshalb beim Vorwärts- und Rückwärtsscrollen gleichermassen.
-  const parallax = (target, trigger, values) => {
-    if (!document.querySelector(target)) return;
-    gsap.to(target, {
-      ...values,
-      ease: 'none',
-      scrollTrigger: {
-        trigger,
-        start: 'top bottom',
-        end: 'bottom top',
-        scrub: 1
+  // Vertikale Parallax-Bewegung: beim Eintritt von oben und unten neu starten.
+  const verticalParallax = (target, trigger = target, distance = 42) => {
+    gsap.fromTo(target,
+      { y: distance },
+      {
+        y: -distance * 0.45,
+        duration: 1.25,
+        ease: 'power2.inOut',
+        scrollTrigger: {
+          trigger,
+          start: 'top 90%',
+          toggleActions: 'restart none restart none'
+        }
       }
-    });
+    );
   };
 
-  parallax('#hero .hero-image', '#hero', { xPercent: 7, yPercent: 18, scale: 1.12 });
-  parallax('#hero h1', '#hero', { xPercent: -3, yPercent: -12 });
-  parallax('#hero .lead', '#hero', { xPercent: 2, yPercent: -7 });
-  parallax('#hero .note', '#hero', { xPercent: -2, yPercent: -5 });
-  parallax('#probe video', '#probe', { xPercent: -6, yPercent: 16, scale: 1.12 });
-
-  document.querySelectorAll('main section:not(#hero):not(#probe)').forEach((section, index) => {
-    const heading = section.querySelector('h2');
-    const content = section.querySelector('.two, .plan, .impressions-grid');
-    if (heading) parallax(heading, section, { xPercent: index % 2 ? 2 : -2, yPercent: -10 });
-    if (content) parallax(content, section, { xPercent: index % 2 ? -1.5 : 1.5, yPercent: 8 });
+  document.querySelectorAll('main section h2').forEach(heading => {
+    verticalParallax(heading, heading, 34);
   });
+
+  // Auch Hero- und Probetraining-Hintergründe bewegen sich ausschliesslich vertikal.
+  verticalParallax('#hero .hero-image', '#hero', 58);
+  verticalParallax('#probe video', '#probe', 58);
+
   const heroTitle=document.querySelector('#hero h1');
   if(heroTitle){
     gsap.from(heroTitle.querySelectorAll('.hero-title-nowrap'),{yPercent:115,opacity:0,rotate:2,duration:1.05,ease:'power3.out',stagger:.13,delay:.12});
@@ -201,25 +197,28 @@ document.addEventListener('DOMContentLoaded',()=>{
   gsap.from('#hero .lead',{y:24,opacity:0,filter:'blur(5px)',duration:.9,ease:'power2.out',delay:.65});
   gsap.from('#hero .btn',{y:18,opacity:0,duration:.8,ease:'power2.out',delay:.85});
   gsap.from('#hero .note',{y:18,opacity:0,duration:.8,ease:'power2.out',delay:1.05});
-  document.querySelectorAll('main section:not(#hero) h2').forEach(heading=>{
-    const inner=document.createElement('span');
-    inner.className='gsap-heading-inner';
-    inner.textContent=heading.textContent;
-    heading.textContent='';
-    const mask=document.createElement('span');
-    mask.className='gsap-heading-mask';
-    mask.appendChild(inner);
-    heading.appendChild(mask);
-    gsap.from(inner,{yPercent:110,filter:'blur(6px)',duration:.9,ease:'power3.out',scrollTrigger:{trigger:heading,start:'top 88%',toggleActions:'restart none restart none'}});
+  // Section-Titel und sämtliche Bildrahmen erhalten dieselbe vertikale,
+  // bei jedem erneuten Eintritt von oben oder unten startende Bewegung.
+  const sectionImages = gsap.utils.toArray(
+    '#impressionen .impression-placeholder, #schule .teacher-photo'
+  );
+  sectionImages.forEach((frame, index) => {
+    gsap.fromTo(frame,
+      { y: 46, opacity: 0 },
+      {
+        y: -20,
+        opacity: 1,
+        duration: 1.15,
+        ease: 'power2.inOut',
+        delay: (index % 3) * 0.08,
+        scrollTrigger: {
+          trigger: frame,
+          start: 'top 92%',
+          toggleActions: 'restart none restart none'
+        }
+      }
+    );
   });
-  const impressionFrames=gsap.utils.toArray('#impressionen .impression-placeholder');
-  if(impressionFrames.length){
-    gsap.from(impressionFrames,{y:34,opacity:0,duration:.85,ease:'power3.out',stagger:.12,scrollTrigger:{trigger:'#impressionen .impressions-grid',start:'top 82%',toggleActions:'restart none restart none'}});
-  }
-  const teacherFrames=gsap.utils.toArray('#schule .teacher-photo');
-  if(teacherFrames.length){
-    gsap.from(teacherFrames,{y:34,opacity:0,duration:.85,ease:'power3.out',stagger:.12,scrollTrigger:{trigger:'#schule .two',start:'top 82%',toggleActions:'restart none restart none'}});
-  }
   document.querySelectorAll('#kurse .two>div,#probe>p,#schule .two>div,#kontakt .two>div').forEach((item,index)=>{
     item.classList.add('gsap-content');
     gsap.from(item,{y:28,opacity:0,duration:.85,ease:'power2.out',delay:(index%2)*.12,scrollTrigger:{trigger:item,start:'top 91%',toggleActions:'restart none restart none'}});
