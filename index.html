@@ -51,6 +51,19 @@ footer{border-top:1px solid var(--line);padding-top:2rem;padding-bottom:2rem;col
 @media(max-width:48rem){.impressions-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}}
 .teacher-photo{margin-top:1.75rem;width:100%;aspect-ratio:4/3}
 
+.spine-gallery{width:100vw;margin:1.25rem 0 0 calc(50% - 50vw);display:flex;align-items:center;justify-content:center;min-height:0}
+.spine-gallery__viewport{width:100%;height:min(56.25vw,62svh);min-height:260px;max-height:680px;overflow:hidden;touch-action:pan-y;outline:none;position:relative;user-select:none;-webkit-user-select:none;cursor:ew-resize}
+.spine-gallery__track{list-style:none;display:flex;flex-direction:row;height:100%;width:100%;padding:0;margin:0;will-change:transform}
+.spine-gallery__item{position:relative;height:100%;overflow:hidden;flex:1 1 0;min-width:0;background:var(--raised);border-right:1px solid rgba(255,255,255,.35);will-change:width}
+.spine-gallery__item:last-child{border-right:0}
+.spine-gallery.is-live .spine-gallery__item{flex:0 0 auto}
+.spine-gallery__item img{position:absolute;top:0;left:50%;height:100%;width:var(--spine-panel,45vw);max-width:none;object-fit:cover;transform:translateX(-50%);pointer-events:none;display:block;filter:brightness(.68);transition:filter .35s ease}
+.spine-gallery__item[aria-current=true] img{filter:brightness(1)}
+.spine-gallery__viewport:focus-visible{box-shadow:inset 0 0 0 2px var(--accent)}
+@media(max-width:48rem){.spine-gallery{margin-top:1rem}.spine-gallery__viewport{height:58svh;min-height:250px;max-height:520px}}
+@media(prefers-reduced-motion:reduce){.spine-gallery__item img{transition:none}}
+
+
 body{overflow-x:clip}
 #hero,#probe{position:relative;isolation:isolate;overflow:hidden;width:100vw;margin-left:calc(50% - 50vw);padding-left:max(1.25rem,env(safe-area-inset-left),calc(50vw - 28.75rem));padding-right:max(1.25rem,env(safe-area-inset-right),calc(50vw - 28.75rem))}#hero{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center}#probe{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center}
 #hero .btn{align-self:flex-start}
@@ -121,14 +134,20 @@ li b{min-width:7rem}
 <!-- Sektion 4: Impressionen -->
 <section id="impressionen">
 <h2>Impressionen</h2>
-<div class="impressions-grid" aria-label="Bildergalerie">
-<div class="impression-placeholder" role="img" aria-label="Platzhalter für Bild 1"><span>Bild 01</span></div>
-<div class="impression-placeholder" role="img" aria-label="Platzhalter für Bild 2"><span>Bild 02</span></div>
-<div class="impression-placeholder" role="img" aria-label="Platzhalter für Bild 3"><span>Bild 03</span></div>
-<div class="impression-placeholder" role="img" aria-label="Platzhalter für Bild 4"><span>Bild 04</span></div>
-<div class="impression-placeholder" role="img" aria-label="Platzhalter für Bild 5"><span>Bild 05</span></div>
-<div class="impression-placeholder" role="img" aria-label="Platzhalter für Bild 6"><span>Bild 06</span></div>
-</div>
+<div class="spine-gallery" data-spine-gallery data-start="4" data-open="0.48" data-open-narrow="0.68" data-narrow-below="640" data-spread="1.05" data-spread-narrow="0.55" data-spine="10" data-ease="7" data-ripple="1">
+<div class="spine-gallery__viewport" data-spine-viewport tabindex="0" role="group" aria-roledescription="Galerie" aria-label="Interaktive Bildergalerie. Mit der Maus bewegen, klicken oder mit den Pfeiltasten navigieren.">
+<ol class="spine-gallery__track" data-spine-track>
+<li class="spine-gallery__item" data-spine-item><img src="https://picsum.photos/id/1018/1280/720" alt="Berglandschaft" loading="eager"></li>
+<li class="spine-gallery__item" data-spine-item><img src="https://picsum.photos/id/1015/1280/720" alt="Flusstal" loading="lazy"></li>
+<li class="spine-gallery__item" data-spine-item><img src="https://picsum.photos/id/1039/1280/720" alt="Wasserfall im Wald" loading="lazy"></li>
+<li class="spine-gallery__item" data-spine-item><img src="https://picsum.photos/id/1043/1280/720" alt="See im Herbst" loading="lazy"></li>
+<li class="spine-gallery__item" data-spine-item><img src="https://picsum.photos/id/1050/1280/720" alt="Küste und Klippen" loading="lazy"></li>
+<li class="spine-gallery__item" data-spine-item><img src="https://picsum.photos/id/1069/1280/720" alt="Unterwasseraufnahme" loading="lazy"></li>
+<li class="spine-gallery__item" data-spine-item><img src="https://picsum.photos/id/164/1280/720" alt="Kanal und Architektur" loading="lazy"></li>
+<li class="spine-gallery__item" data-spine-item><img src="https://picsum.photos/id/188/1280/720" alt="Stadtsilhouette" loading="lazy"></li>
+<li class="spine-gallery__item" data-spine-item><img src="https://picsum.photos/id/237/1280/720" alt="Hund" loading="lazy"></li>
+<li class="spine-gallery__item" data-spine-item><img src="https://picsum.photos/id/299/1280/720" alt="Hängebrücke" loading="lazy"></li>
+</ol></div></div>
 </section>
 <!-- Sektion 5: Trainer -->
 <section id="schule">
@@ -160,6 +179,61 @@ li b{min-width:7rem}
 <footer class="w">© Eschborner Sportclub. Impressum und Datenschutz (in der fertigen Seite verlinkt).</footer>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/ScrollTrigger.min.js" defer></script>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  document.querySelectorAll('[data-spine-gallery]').forEach(root=>{
+    const viewport=root.querySelector('[data-spine-viewport]');
+    const track=root.querySelector('[data-spine-track]');
+    const items=Array.from(root.querySelectorAll('[data-spine-item]'));
+    const count=items.length;
+    if(!viewport||!track||!count||!window.gsap)return;
+    const cfg={start:Math.max(0,Math.min(count-1,Number(root.dataset.start)||0)),open:Number(root.dataset.open)||.48,openNarrow:Number(root.dataset.openNarrow)||.68,narrowBelow:Number(root.dataset.narrowBelow)||640,spread:Number(root.dataset.spread)||1.05,spreadNarrow:Number(root.dataset.spreadNarrow)||.55,minSpine:Number(root.dataset.spine)||10,ease:Number(root.dataset.ease)||7,ripple:Number(root.dataset.ripple)||1};
+    const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let width=viewport.clientWidth||window.innerWidth,narrow=width<cfg.narrowBelow,target=cfg.start,current=cfg.start,held=null,active=cfg.start,velocity=0,trackX=0,dragging=false,dragStartX=0,dragStartIndex=0,ticking=false;
+    const currentWidths=new Float64Array(count),targetWidths=new Float64Array(count);
+    const openWidth=()=>width*(narrow?cfg.openNarrow:cfg.open);
+    const compute=(focus,extra=0)=>{
+      const open=openWidth(),spread=Math.max(.3,(narrow?cfg.spreadNarrow:cfg.spread)+extra);
+      root.style.setProperty('--spine-panel',open+'px');
+      const weights=new Float64Array(count);let sum=0;
+      for(let i=0;i<count;i++){const d=i-focus;weights[i]=Math.exp(-(d*d)/(2*spread*spread));sum+=weights[i]}
+      const minTotal=count*cfg.minSpine,available=Math.max(width,minTotal),distributable=Math.max(0,available-minTotal);
+      for(let i=0;i<count;i++)targetWidths[i]=cfg.minSpine+weights[i]/sum*distributable;
+      if(available===width&&count>1){const peak=weights[Math.round(Math.max(0,Math.min(count-1,focus)))];if(peak>0){let scaled=0;for(let i=0;i<count;i++){targetWidths[i]=Math.max(cfg.minSpine,weights[i]/peak*open);scaled+=targetWidths[i]}const factor=width/scaled;for(let i=0;i<count;i++)targetWidths[i]*=factor}}
+    };
+    const layout=()=>{
+      let total=0,center=0;
+      for(let i=0;i<count;i++){const w=currentWidths[i];items[i].style.width=w+'px';if(i<current)center+=w;else if(Math.floor(current)===i)center+=w*(current-i);total+=w}
+      let x=0;if(total>width+.5)x=Math.max(width-total,Math.min(0,width/2-center));
+      trackX=x;track.style.transform='translate3d('+x+'px,0,0)';
+      const nearest=Math.max(0,Math.min(count-1,Math.round(current)));
+      if(nearest!==active){items[active].removeAttribute('aria-current');active=nearest;items[active].setAttribute('aria-current','true')}
+    };
+    const tick=()=>{
+      const dt=Math.min(.05,gsap.ticker.deltaRatio()/60),factor=reduced?1:1-Math.exp(-cfg.ease*dt),previous=current;
+      current+=(target-current)*factor;
+      const instant=dt>0?Math.abs(current-previous)/dt:0;velocity+=(instant-velocity)*Math.min(1,dt*10);
+      compute(current,reduced?0:Math.min(1.6,velocity*.08*cfg.ripple));
+      let diffMax=Math.abs(target-current);
+      for(let i=0;i<count;i++){const diff=targetWidths[i]-currentWidths[i];currentWidths[i]+=diff*factor;diffMax=Math.max(diffMax,Math.abs(diff))}
+      layout();
+      if(diffMax<.05&&velocity<.01){current=target;for(let i=0;i<count;i++)currentWidths[i]=targetWidths[i];layout();gsap.ticker.remove(tick);ticking=false}
+    };
+    const wake=()=>{if(!ticking){ticking=true;gsap.ticker.add(tick)}};
+    const setTarget=i=>{target=Math.max(0,Math.min(count-1,i));wake()};
+    const indexAt=x=>{const local=x-viewport.getBoundingClientRect().left-trackX;let acc=0;for(let i=0;i<count;i++){if(local<=acc+currentWidths[i])return i;acc+=currentWidths[i]}return count-1};
+    viewport.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||held!==null)return;const rect=viewport.getBoundingClientRect();setTarget(Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width))*(count-1))});
+    viewport.addEventListener('click',e=>{if(dragging)return;const i=indexAt(e.clientX);held=held===i?null:i;if(held!==null)setTarget(i)});
+    viewport.addEventListener('touchstart',e=>{if(e.touches.length!==1)return;dragging=false;dragStartX=e.touches[0].clientX;dragStartIndex=target},{passive:true});
+    viewport.addEventListener('touchmove',e=>{if(e.touches.length!==1)return;const dx=e.touches[0].clientX-dragStartX;if(Math.abs(dx)>6){dragging=true;setTarget(dragStartIndex-dx/Math.max(120,width*.6)*(count-1))}},{passive:true});
+    viewport.addEventListener('touchend',()=>{if(dragging){setTarget(Math.round(target));window.setTimeout(()=>{dragging=false},50)}});
+    viewport.addEventListener('keydown',e=>{let next=null;switch(e.key){case'ArrowRight':next=Math.round(target)+1;break;case'ArrowLeft':next=Math.round(target)-1;break;case'PageDown':next=Math.round(target)+5;break;case'PageUp':next=Math.round(target)-5;break;case'Home':next=0;break;case'End':next=count-1;break;case'Enter':case' ':e.preventDefault();held=held===null?Math.round(target):null;return;case'Escape':held=null;return;default:return}e.preventDefault();held=Math.max(0,Math.min(count-1,next));setTarget(held)});
+    const resize=()=>{width=viewport.clientWidth||window.innerWidth;narrow=width<cfg.narrowBelow;compute(current);wake()};
+    window.addEventListener('resize',resize);
+    root.classList.add('is-live');compute(cfg.start);for(let i=0;i<count;i++)currentWidths[i]=targetWidths[i];items[active].setAttribute('aria-current','true');layout();
+  });
+});
+</script>
 <script>
 document.addEventListener('DOMContentLoaded',()=>{
   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches||!window.gsap||!window.ScrollTrigger)return;
