@@ -81,7 +81,7 @@ footer{border-top:1px solid var(--line);padding-top:2rem;padding-bottom:2rem;col
 .fisheye-gallery[data-layout="grid-mobile"] .fisheye-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(150px,1fr);height:auto;min-height:0;aspect-ratio:auto}
 .fisheye-gallery[data-layout="grid-mobile"] .fisheye-cell{aspect-ratio:4/3}
 @media(max-width:1023px) and (min-width:768px){.fisheye-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));height:min(68svh,760px)}}
-@media(max-width:767px){.fisheye-section{justify-content:flex-start}.fisheye-gallery{margin-top:1rem}.fisheye-gallery[data-layout="strip"] .fisheye-grid{margin-right:-1.25rem;width:calc(100% + 1.25rem);height:52svh;min-height:260px;max-height:480px}.fisheye-viewer{padding:.75rem}.fisheye-viewer__image{max-width:94vw;max-height:72svh}.fisheye-viewer__caption{left:3.25rem;right:3.25rem;bottom:1.25rem;font-size:.9rem}.fisheye-viewer__prev{left:.25rem}.fisheye-viewer__next{right:.25rem}.fisheye-viewer__counter{top:.9rem;left:.9rem}.fisheye-viewer__close{top:.65rem;right:.65rem}}
+@media(max-width:767px){.fisheye-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;height:auto;min-height:0}.fisheye-cell{aspect-ratio:4/3}.fisheye-section{justify-content:flex-start}.fisheye-gallery{margin-top:1rem}.fisheye-gallery[data-layout="strip"] .fisheye-grid{margin-right:-1.25rem;width:calc(100% + 1.25rem);height:52svh;min-height:260px;max-height:480px}.fisheye-viewer{padding:.75rem}.fisheye-viewer__image{max-width:94vw;max-height:72svh}.fisheye-viewer__caption{left:3.25rem;right:3.25rem;bottom:1.25rem;font-size:.9rem}.fisheye-viewer__prev{left:.25rem}.fisheye-viewer__next{right:.25rem}.fisheye-viewer__counter{top:.9rem;left:.9rem}.fisheye-viewer__close{top:.65rem;right:.65rem}}
 @media(prefers-reduced-motion:reduce){.fisheye-grid,.fisheye-cell,.fisheye-link img,.fisheye-caption,.fisheye-viewer{transition:none!important;animation:none!important}.fisheye-cell.is-focused .fisheye-link{outline:2px solid var(--accent);outline-offset:-3px}.fisheye-cell.is-focused .fisheye-caption{opacity:1;transform:none}}
 @media(prefers-reduced-motion:no-preference){.fisheye-cell{will-change:contents}}
 
@@ -188,7 +188,7 @@ li b{min-width:7rem}
 <!-- Sektion 5: Impressionen 2 -->
 <section id="impressionen-2" class="fisheye-section">
 <h2>Impressionen 2</h2>
-<div class="fisheye-gallery" data-fisheye-grid data-magnify="2.1" data-spread="1.15" data-speed="10" data-cols="5" data-rows="3" data-mobile-layout="strip" aria-label="Interaktive Trainingsgalerie">
+<div class="fisheye-gallery" data-fisheye-grid data-magnify="2.1" data-spread="1.15" data-speed="10" data-mobile-layout="strip" aria-label="Interaktive Trainingsgalerie">
 <ol class="fisheye-grid" aria-label="Bildergalerie">
 <li class="fisheye-cell"><a class="fisheye-link" href="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&amp;fit=crop&amp;w=1800&amp;q=88" data-caption="Kraft und Ausdauer" data-width="1800" data-height="1200"><img src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&amp;fit=crop&amp;w=560&amp;h=420&amp;q=75" alt="Athletisches Training mit Hanteln" loading="lazy"><span class="fisheye-caption">Kraft und Ausdauer</span></a></li>
 <li class="fisheye-cell"><a class="fisheye-link" href="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&amp;fit=crop&amp;w=1800&amp;q=88" data-caption="Gemeinsam trainieren" data-width="1800" data-height="1200"><img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&amp;fit=crop&amp;w=560&amp;h=420&amp;q=75" alt="Trainingsbereich mit Geräten" loading="lazy"><span class="fisheye-caption">Gemeinsam trainieren</span></a></li>
@@ -504,17 +504,18 @@ document.addEventListener('DOMContentLoaded',()=>{
       }
     };
     const wake=()=>{if(reduced.matches){renderTracks(true);return}if(!window.gsap){renderTracks(true);return}if(!ticking){ticking=true;gsap.ticker.add(tick)}};
-    const relax=()=>{active=false;targetX=layout==='strip'?index:(cols-1)/2;targetY=layout==='strip'?0:(rows-1)/2;wake()};
+    const relax=()=>{active=false;cells.forEach(cell=>cell.classList.remove('is-focused'));targetX=layout==='strip'?index:(cols-1)/2;targetY=layout==='strip'?0:(rows-1)/2;wake()};
     const focus=i=>{updateFocus(clamp(Number(i)||0,0,count-1),true);if(layout==='strip')cells[index].scrollIntoView({block:'nearest',inline:'center',behavior:reduced.matches?'auto':'smooth'});else{targetX=index%cols;targetY=Math.floor(index/cols);wake()}};
     const prefetch=i=>{if(i<0||i>=count)return;const img=new Image();img.src=links[i].href};
     const updateViewer=i=>{
       viewerIndex=(i+count)%count;
+      targetX=layout==='strip'?viewerIndex:viewerIndex%cols;targetY=layout==='strip'?0:Math.floor(viewerIndex/cols);
       const link=links[viewerIndex],thumb=link.querySelector('img');
       modalCaption.textContent=link.dataset.caption||thumb.alt||'';
       modalCounter.textContent=(viewerIndex+1)+' / '+count;
       const src=link.href;
       const nextImg=new Image();
-      nextImg.onload=()=>{modalImage.src=src;modalImage.alt=thumb.alt||modalCaption.textContent;gsap?.to(modalImage,{opacity:1,duration:.22})};
+      nextImg.onload=()=>{modalImage.src=src;modalImage.alt=thumb.alt||modalCaption.textContent;window.gsap?.to(modalImage,{opacity:1,duration:.22})};
       nextImg.onerror=()=>{modalImage.src=thumb.currentSrc||thumb.src;modalImage.alt=thumb.alt||'';gsap?.to(modalImage,{opacity:1,duration:.22})};
       modalImage.style.opacity='0';nextImg.src=src;
       prefetch((viewerIndex+1)%count);prefetch((viewerIndex-1+count)%count);
@@ -538,7 +539,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       prefetch((viewerIndex+1)%count);prefetch((viewerIndex-1+count)%count);
       dispatch('open',{index:viewerIndex,caption:modalCaption.textContent});
       const start=thumb.getBoundingClientRect(),end=modalImage.getBoundingClientRect();
-      animateFlight(start,end,thumb.currentSrc||thumb.src,()=>{const sharp=new Image();sharp.onload=()=>{modalImage.src=links[viewerIndex].href;gsap?.to(modalImage,{opacity:1,duration:.3})};sharp.onerror=()=>{modalImage.style.opacity='1'};sharp.src=links[viewerIndex].href});
+      animateFlight(start,end,thumb.currentSrc||thumb.src,()=>{const sharp=new Image();sharp.onload=()=>{modalImage.src=links[viewerIndex].href;window.gsap?.to(modalImage,{opacity:1,duration:.3})};sharp.onerror=()=>{modalImage.style.opacity='1'};sharp.src=links[viewerIndex].href});
       modal.querySelector('[data-fisheye-close]').focus();
     };
     const close=()=>{
