@@ -164,6 +164,36 @@ li b{min-width:7rem}
 document.addEventListener('DOMContentLoaded',()=>{
   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches||!window.gsap||!window.ScrollTrigger)return;
   gsap.registerPlugin(ScrollTrigger);
+
+  // Bidirektionales Parallax: horizontal und vertikal, auch in der Hero-Sektion.
+  // scrub koppelt die Bewegung direkt an die Scrollposition und funktioniert
+  // deshalb beim Vorwärts- und Rückwärtsscrollen gleichermassen.
+  const parallax = (target, trigger, values) => {
+    if (!document.querySelector(target)) return;
+    gsap.to(target, {
+      ...values,
+      ease: 'none',
+      scrollTrigger: {
+        trigger,
+        start: 'top bottom',
+        end: 'bottom top',
+        scrub: 1
+      }
+    });
+  };
+
+  parallax('#hero .hero-image', '#hero', { xPercent: 7, yPercent: 18, scale: 1.12 });
+  parallax('#hero h1', '#hero', { xPercent: -3, yPercent: -12 });
+  parallax('#hero .lead', '#hero', { xPercent: 2, yPercent: -7 });
+  parallax('#hero .note', '#hero', { xPercent: -2, yPercent: -5 });
+  parallax('#probe video', '#probe', { xPercent: -6, yPercent: 16, scale: 1.12 });
+
+  document.querySelectorAll('main section:not(#hero):not(#probe)').forEach((section, index) => {
+    const heading = section.querySelector('h2');
+    const content = section.querySelector('.two, .plan, .impressions-grid');
+    if (heading) parallax(heading, section, { xPercent: index % 2 ? 2 : -2, yPercent: -10 });
+    if (content) parallax(content, section, { xPercent: index % 2 ? -1.5 : 1.5, yPercent: 8 });
+  });
   const heroTitle=document.querySelector('#hero h1');
   if(heroTitle){
     gsap.from(heroTitle.querySelectorAll('.hero-title-nowrap'),{yPercent:115,opacity:0,rotate:2,duration:1.05,ease:'power3.out',stagger:.13,delay:.12});
