@@ -51,6 +51,41 @@ footer{border-top:1px solid var(--line);padding-top:2rem;padding-bottom:2rem;col
 @media(max-width:48rem){.impressions-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}}
 .teacher-photo{margin-top:1.75rem;width:100%;aspect-ratio:4/3}
 
+/* Impressionen 2 — two-axis fisheye gallery */
+.fisheye-section{--fisheye-height:min(64svh,680px);--fisheye-gap:0px}
+.fisheye-gallery{position:relative;width:100%;margin-top:1.5rem}
+.fisheye-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));width:100%;height:var(--fisheye-height);min-height:320px;overflow:hidden;gap:var(--fisheye-gap);touch-action:pan-y pinch-zoom;outline:none;background:var(--raised)}
+.fisheye-cell{position:relative;min-width:0;min-height:0;overflow:hidden;background:var(--raised);isolation:isolate}
+.fisheye-link{position:absolute;inset:0;display:block;overflow:hidden;color:var(--on);text-decoration:none}
+.fisheye-link img{display:block;width:100%;height:100%;object-fit:cover;transition:filter .25s ease;filter:brightness(.82)}
+.fisheye-cell.is-focused .fisheye-link img{filter:brightness(1)}
+.fisheye-caption{position:absolute;left:.75rem;right:.75rem;bottom:.75rem;z-index:1;color:#fff;font-size:.82rem;line-height:1.3;text-shadow:0 1px 8px rgba(0,0,0,.7);opacity:0;transform:translateY(7px);transition:opacity .2s,transform .2s;pointer-events:none}
+.fisheye-cell.is-focused .fisheye-caption{opacity:1;transform:translateY(0)}
+.fisheye-link:focus-visible{outline:2px solid var(--accent);outline-offset:-4px;z-index:2}
+.fisheye-grid:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.fisheye-viewer{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:1.25rem;background:rgba(10,14,12,.96);color:#fff;opacity:0;visibility:hidden}
+.fisheye-viewer.is-open{visibility:visible}
+.fisheye-viewer__stage{position:relative;display:grid;place-items:center;width:100%;height:100%;min-height:0}
+.fisheye-viewer__image{display:block;max-width:min(90vw,1400px);max-height:78svh;width:auto;height:auto;object-fit:contain;opacity:0}
+.fisheye-viewer__caption{position:absolute;left:4rem;right:4rem;bottom:2.5rem;text-align:center;color:#fff;font-size:1rem}
+.fisheye-viewer__counter{position:absolute;top:1.4rem;left:1.5rem;font-size:.85rem;color:rgba(255,255,255,.75);font-variant-numeric:tabular-nums}
+.fisheye-viewer__button{position:absolute;z-index:2;display:grid;place-items:center;width:2.8rem;height:2.8rem;padding:0;border:1px solid rgba(255,255,255,.45);border-radius:50%;background:rgba(255,255,255,.08);color:#fff;font-size:1.4rem;line-height:1}
+.fisheye-viewer__button:hover{background:rgba(255,255,255,.2);border-color:#fff}
+.fisheye-viewer__close{top:1rem;right:1rem}
+.fisheye-viewer__prev{left:1rem;top:50%;transform:translateY(-50%)}
+.fisheye-viewer__next{right:1rem;top:50%;transform:translateY(-50%)}
+.fisheye-flight{position:fixed;z-index:1002;object-fit:cover;pointer-events:none;margin:0}
+.fisheye-gallery[data-layout="strip"] .fisheye-grid{display:flex;flex-flow:row nowrap;justify-content:flex-start;align-items:stretch;width:100%;height:min(54svh,480px);min-height:250px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:var(--line) transparent;overscroll-behavior-x:contain}
+.fisheye-gallery[data-layout="strip"] .fisheye-cell{flex:0 0 var(--fisheye-item-width,180px);width:var(--fisheye-item-width,180px);height:100%;scroll-snap-align:center}
+.fisheye-gallery[data-layout="strip"] .fisheye-caption{left:.65rem;right:.65rem;bottom:.65rem}
+.fisheye-gallery[data-layout="grid-mobile"] .fisheye-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(150px,1fr);height:auto;min-height:0;aspect-ratio:auto}
+.fisheye-gallery[data-layout="grid-mobile"] .fisheye-cell{aspect-ratio:4/3}
+@media(max-width:1023px) and (min-width:768px){.fisheye-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));height:min(68svh,760px)}}
+@media(max-width:767px){.fisheye-section{justify-content:flex-start}.fisheye-gallery{margin-top:1rem}.fisheye-gallery[data-layout="strip"] .fisheye-grid{margin-right:-1.25rem;width:calc(100% + 1.25rem);height:52svh;min-height:260px;max-height:480px}.fisheye-viewer{padding:.75rem}.fisheye-viewer__image{max-width:94vw;max-height:72svh}.fisheye-viewer__caption{left:3.25rem;right:3.25rem;bottom:1.25rem;font-size:.9rem}.fisheye-viewer__prev{left:.25rem}.fisheye-viewer__next{right:.25rem}.fisheye-viewer__counter{top:.9rem;left:.9rem}.fisheye-viewer__close{top:.65rem;right:.65rem}}
+@media(prefers-reduced-motion:reduce){.fisheye-grid,.fisheye-cell,.fisheye-link img,.fisheye-caption,.fisheye-viewer{transition:none!important;animation:none!important}.fisheye-cell.is-focused .fisheye-link{outline:2px solid var(--accent);outline-offset:-3px}.fisheye-cell.is-focused .fisheye-caption{opacity:1;transform:none}}
+@media(prefers-reduced-motion:no-preference){.fisheye-cell{will-change:contents}}
+
+
 .spine-gallery{width:100%;margin:1.25rem 0 0;display:flex;align-items:center;justify-content:center;min-height:0}
 .spine-gallery__viewport{width:100%;height:min(56.25vw,62svh);min-height:260px;max-height:680px;overflow:hidden;touch-action:pan-y;outline:none;position:relative;user-select:none;-webkit-user-select:none;cursor:ew-resize}
 .spine-gallery__track{list-style:none;display:flex;flex-direction:row;height:100%;width:100%;padding:0;margin:0;will-change:transform}
@@ -149,7 +184,32 @@ li b{min-width:7rem}
 <li class="spine-gallery__item" data-spine-item><img src="https://picsum.photos/id/299/1280/720" alt="Hängebrücke" loading="lazy"></li>
 </ol></div></div>
 </section>
-<!-- Sektion 5: Trainer -->
+
+<!-- Sektion 5: Impressionen 2 -->
+<section id="impressionen-2" class="fisheye-section">
+<h2>Impressionen 2</h2>
+<div class="fisheye-gallery" data-fisheye-grid data-magnify="2.1" data-spread="1.15" data-speed="10" data-cols="5" data-rows="3" data-mobile-layout="strip" aria-label="Interaktive Trainingsgalerie">
+<ol class="fisheye-grid" aria-label="Bildergalerie">
+<li class="fisheye-cell"><a class="fisheye-link" href="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&amp;fit=crop&amp;w=1800&amp;q=88" data-caption="Kraft und Ausdauer" data-width="1800" data-height="1200"><img src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&amp;fit=crop&amp;w=560&amp;h=420&amp;q=75" alt="Athletisches Training mit Hanteln" loading="lazy"><span class="fisheye-caption">Kraft und Ausdauer</span></a></li>
+<li class="fisheye-cell"><a class="fisheye-link" href="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&amp;fit=crop&amp;w=1800&amp;q=88" data-caption="Gemeinsam trainieren" data-width="1800" data-height="1200"><img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&amp;fit=crop&amp;w=560&amp;h=420&amp;q=75" alt="Trainingsbereich mit Geräten" loading="lazy"><span class="fisheye-caption">Gemeinsam trainieren</span></a></li>
+<li class="fisheye-cell"><a class="fisheye-link" href="https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&amp;fit=crop&amp;w=1800&amp;q=88" data-caption="Beweglichkeit und Balance" data-width="1800" data-height="1200"><img src="https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&amp;fit=crop&amp;w=560&amp;h=420&amp;q=75" alt="Übung für Beweglichkeit und Balance" loading="lazy"><span class="fisheye-caption">Beweglichkeit und Balance</span></a></li>
+<li class="fisheye-cell"><a class="fisheye-link" href="https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&amp;fit=crop&amp;w=1800&amp;q=88" data-caption="Technik und Präzision" data-width="1800" data-height="1200"><img src="https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&amp;fit=crop&amp;w=560&amp;h=420&amp;q=75" alt="Athlet bei einer Trainingsübung" loading="lazy"><span class="fisheye-caption">Technik und Präzision</span></a></li>
+<li class="fisheye-cell"><a class="fisheye-link" href="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&amp;fit=crop&amp;w=1800&amp;q=88" data-caption="Training mit Energie" data-width="1800" data-height="1200"><img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&amp;fit=crop&amp;w=560&amp;h=420&amp;q=75" alt="Sportler beim intensiven Training" loading="lazy"><span class="fisheye-caption">Training mit Energie</span></a></li>
+<li class="fisheye-cell"><a class="fisheye-link" href="https://images.unsplash.com/photo-1599058917212-d750089bc07e?auto=format&amp;fit=crop&amp;w=1800&amp;q=88" data-caption="Konzentration im Training" data-width="1800" data-height="1200"><img src="https://images.unsplash.com/photo-1599058917212-d750089bc07e?auto=format&amp;fit=crop&amp;w=560&amp;h=420&amp;q=75" alt="Sportler konzentriert bei einer Übung" loading="lazy"><span class="fisheye-caption">Konzentration im Training</span></a></li>
+<li class="fisheye-cell"><a class="fisheye-link" href="https://images.unsplash.com/photo-1517963879433-6ad2b056d712?auto=format&amp;fit=crop&amp;w=1800&amp;q=88" data-caption="Ausdauer und Durchhaltevermögen" data-width="1800" data-height="1200"><img src="https://images.unsplash.com/photo-1517963879433-6ad2b056d712?auto=format&amp;fit=crop&amp;w=560&amp;h=420&amp;q=75" alt="Lauftraining im Freien" loading="lazy"><span class="fisheye-caption">Ausdauer und Durchhaltevermögen</span></a></li>
+<li class="fisheye-cell"><a class="fisheye-link" href="https://images.unsplash.com/photo-1517838277536-f0f1f2c5e1e4?auto=format&amp;fit=crop&amp;w=1800&amp;q=88" data-caption="Körperkontrolle" data-width="1800" data-height="1200"><img src="https://images.unsplash.com/photo-1517838277536-f0f1f2c5e1e4?auto=format&amp;fit=crop&amp;w=560&amp;h=420&amp;q=75" alt="Athletische Bewegung beim Sport" loading="lazy"><span class="fisheye-caption">Körperkontrolle</span></a></li>
+<li class="fisheye-cell"><a class="fisheye-link" href="https://images.unsplash.com/photo-1552674605-db6ffd4facb5?auto=format&amp;fit=crop&amp;w=1800&amp;q=88" data-caption="Gemeinsam stärker werden" data-width="1800" data-height="1200"><img src="https://images.unsplash.com/photo-1552674605-db6ffd4facb5?auto=format&amp;fit=crop&amp;w=560&amp;h=420&amp;q=75" alt="Gruppe beim gemeinsamen Sport" loading="lazy"><span class="fisheye-caption">Gemeinsam stärker werden</span></a></li>
+<li class="fisheye-cell"><a class="fisheye-link" href="https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&amp;fit=crop&amp;w=1800&amp;q=88" data-caption="Krafttraining" data-width="1800" data-height="1200"><img src="https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&amp;fit=crop&amp;w=560&amp;h=420&amp;q=75" alt="Krafttraining mit Hanteln" loading="lazy"><span class="fisheye-caption">Krafttraining</span></a></li>
+<li class="fisheye-cell"><a class="fisheye-link" href="https://images.unsplash.com/photo-1599058945522-28d584b6f0ff?auto=format&amp;fit=crop&amp;w=1800&amp;q=88" data-caption="Bewegung mit Leichtigkeit" data-width="1800" data-height="1200"><img src="https://images.unsplash.com/photo-1599058945522-28d584b6f0ff?auto=format&amp;fit=crop&amp;w=560&amp;h=420&amp;q=75" alt="Dynamische Trainingsbewegung" loading="lazy"><span class="fisheye-caption">Bewegung mit Leichtigkeit</span></a></li>
+<li class="fisheye-cell"><a class="fisheye-link" href="https://images.unsplash.com/photo-1534258936925-c58bed479fcb?auto=format&amp;fit=crop&amp;w=1800&amp;q=88" data-caption="Fokus und Disziplin" data-width="1800" data-height="1200"><img src="https://images.unsplash.com/photo-1534258936925-c58bed479fcb?auto=format&amp;fit=crop&amp;w=560&amp;h=420&amp;q=75" alt="Training in einer Sporthalle" loading="lazy"><span class="fisheye-caption">Fokus und Disziplin</span></a></li>
+<li class="fisheye-cell"><a class="fisheye-link" href="https://images.unsplash.com/photo-1546483875-ad9014c88eba?auto=format&amp;fit=crop&amp;w=1800&amp;q=88" data-caption="Stabilität und Haltung" data-width="1800" data-height="1200"><img src="https://images.unsplash.com/photo-1546483875-ad9014c88eba?auto=format&amp;fit=crop&amp;w=560&amp;h=420&amp;q=75" alt="Körperübung für Stabilität" loading="lazy"><span class="fisheye-caption">Stabilität und Haltung</span></a></li>
+<li class="fisheye-cell"><a class="fisheye-link" href="https://images.unsplash.com/photo-1517838277536-f0f1f2c5e1e4?auto=format&amp;fit=crop&amp;w=1800&amp;q=88" data-caption="Dynamik und Koordination" data-width="1800" data-height="1200"><img src="https://images.unsplash.com/photo-1517838277536-f0f1f2c5e1e4?auto=format&amp;fit=crop&amp;w=560&amp;h=420&amp;q=75" alt="Dynamische Sportbewegung" loading="lazy"><span class="fisheye-caption">Dynamik und Koordination</span></a></li>
+<li class="fisheye-cell"><a class="fisheye-link" href="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&amp;fit=crop&amp;w=1800&amp;q=88" data-caption="Mit Freude an Bewegung" data-width="1800" data-height="1200"><img src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&amp;fit=crop&amp;w=560&amp;h=420&amp;q=75" alt="Training und Bewegung" loading="lazy"><span class="fisheye-caption">Mit Freude an Bewegung</span></a></li>
+</ol>
+</div>
+</section>
+
+<!-- Sektion 6: Trainer -->
 <section id="schule">
 <h2>Deine Lehrer</h2>
 <div class="two">
@@ -355,5 +415,182 @@ document.querySelectorAll('li[data-g]').forEach(l=>l.hidden=!l.dataset.g.include
 document.querySelectorAll('.day').forEach(d=>d.hidden=!d.querySelector('li:not([hidden])'));
 });
 </script>
+
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  document.querySelectorAll('[data-fisheye-grid]').forEach(root=>{
+    const grid=root.querySelector('.fisheye-grid');
+    const cells=[...root.querySelectorAll('.fisheye-cell')];
+    const links=cells.map(cell=>cell.querySelector('.fisheye-link'));
+    const count=cells.length;
+    if(!grid||!count)return;
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+    const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+    const cfg={magnify:clamp(Number(root.dataset.magnify)||2.1,1,6),spread:clamp(Number(root.dataset.spread)||1.15,.35,6),speed:clamp(Number(root.dataset.speed)||10,1,30)};
+    let index=0,targetX=0,targetY=0,currentX=0,currentY=0,active=false,ticking=false,viewerIndex=0,returnFocus=null,previousOverflow='',pointerStart=null;
+    let cols=5,rows=3,layout='grid',modal=null,modalImage=null,modalCaption=null,modalCounter=null,modalStage=null,flight=null;
+    const isMobile=()=>innerWidth<=767;
+    const isTablet=()=>innerWidth>=768&&innerWidth<=1023;
+    const mobileGrid=()=>isMobile()&&root.dataset.mobileLayout==='grid';
+    const getCellIndex=el=>{const cell=el?.closest?.('.fisheye-cell');return cell?cells.indexOf(cell):-1};
+    const dispatch=(name,detail={})=>root.dispatchEvent(new CustomEvent('fisheye:'+name,{bubbles:true,detail:{index,...detail}}));
+    const updateFocus=(next,keyboard=false)=>{
+      index=clamp(next,0,count-1);
+      cells.forEach((cell,i)=>{const selected=i===index;cell.classList.toggle('is-focused',selected);if(selected)cell.dataset.active='true';else delete cell.dataset.active;links[i].tabIndex=selected?0:-1;});
+      if(keyboard)links[index].focus({preventScroll:true});
+      dispatch('focus',{index,caption:links[index].dataset.caption||links[index].querySelector('img')?.alt||''});
+      if(reduced.matches)renderTracks(true);
+    };
+    const mode=()=>{
+      if(isMobile())return mobileGrid()?'grid-mobile':'strip';
+      return 'grid';
+    };
+    const getDimensions=()=>{
+      layout=mode();
+      if(layout==='strip'){cols=count;rows=1}
+      else{
+        const defaults=layout==='grid-mobile'?2:isTablet()?3:5;
+        cols=Math.max(1,Math.floor(Number(root.dataset.cols)||defaults));
+        if(isTablet()&&!root.dataset.cols)cols=3;
+        if(layout==='grid-mobile'&&!root.dataset.cols)cols=2;
+        rows=Math.max(1,Math.floor(Number(root.dataset.rows)||(layout==='grid'?Math.ceil(count/cols):Math.ceil(count/cols))));
+        if(isTablet()&&!root.dataset.rows)rows=Math.ceil(count/cols);
+        if(layout==='grid-mobile'&&!root.dataset.rows)rows=Math.ceil(count/cols);
+      }
+      root.dataset.layout=layout;
+      grid.setAttribute('aria-label',layout==='strip'?'Horizontale Bildergalerie':'Bildergalerie mit '+cols+' Spalten');
+      cells.forEach((cell,i)=>{cell.style.gridColumn='';cell.style.gridRow='';if(layout!=='strip'){cell.style.gridColumn=String(i%cols+1);cell.style.gridRow=String(Math.floor(i/cols)+1)}});
+      if(layout==='grid')grid.style.gridTemplateRows='repeat('+rows+',minmax(0,1fr))';
+      else if(layout==='grid-mobile')grid.style.gridTemplateRows='none';
+      renderTracks(true);
+    };
+    const weights=(length,focus,magnification,spread)=>{
+      const values=Array.from({length},(_,i)=>1+(magnification-1)*Math.exp(-Math.pow(i-focus,2)/(2*spread*spread)));
+      const total=values.reduce((a,b)=>a+b,0);
+      return values.map(v=>v*length/total);
+    };
+    const renderTracks=(instant=false)=>{
+      if(layout==='strip'){
+        const base=clamp(grid.clientWidth*.29,148,220);
+        const ws=weights(count,currentX,cfg.magnify>1?1.4:1,cfg.spread);
+        cells.forEach((cell,i)=>cell.style.setProperty('--fisheye-item-width',(base*ws[i]).toFixed(2)+'px'));
+        return;
+      }
+      const colFocus=clamp(currentX,0,cols-1),rowFocus=clamp(currentY,0,rows-1);
+      const magnify=reduced.matches?1:cfg.magnify;
+      const colWeights=weights(cols,colFocus,magnify,cfg.spread);
+      const rowWeights=weights(rows,rowFocus,magnify,cfg.spread);
+      grid.style.gridTemplateColumns=colWeights.map(v=>(v*100/cols).toFixed(4)+'%').join(' ');
+      grid.style.gridTemplateRows=rowWeights.map(v=>'minmax(0,'+(v*100/rows).toFixed(4)+'fr)').join(' ');
+    };
+    const updateFromPointer=(x,y)=>{
+      if(layout==='strip'){
+        const rect=grid.getBoundingClientRect();
+        const local=x-rect.left+grid.scrollLeft;
+        let acc=0,next=0;
+        for(let i=0;i<count;i++){const w=cells[i].getBoundingClientRect().width;if(local<=acc+w/2){next=i;break}acc+=w;next=i}
+        targetX=next;targetY=0;updateFocus(next);wake();
+      }else{
+        const el=document.elementFromPoint(x,y),hit=getCellIndex(el);
+        if(hit>=0){targetX=hit%cols;targetY=Math.floor(hit/cols);updateFocus(hit);wake()}
+      }
+    };
+    const tick=()=>{
+      const dt=Math.min(.05,gsap.ticker.deltaRatio()/60),factor=1-Math.exp(-cfg.speed*dt);
+      currentX+=(targetX-currentX)*factor;currentY+=(targetY-currentY)*factor;
+      renderTracks();
+      if(Math.abs(targetX-currentX)<.003&&Math.abs(targetY-currentY)<.003){
+        currentX=targetX;currentY=targetY;renderTracks();gsap.ticker.remove(tick);ticking=false;
+      }
+    };
+    const wake=()=>{if(reduced.matches){renderTracks(true);return}if(!window.gsap){renderTracks(true);return}if(!ticking){ticking=true;gsap.ticker.add(tick)}};
+    const relax=()=>{active=false;targetX=layout==='strip'?index:(cols-1)/2;targetY=layout==='strip'?0:(rows-1)/2;wake()};
+    const focus=i=>{updateFocus(clamp(Number(i)||0,0,count-1),true);if(layout==='strip')cells[index].scrollIntoView({block:'nearest',inline:'center',behavior:reduced.matches?'auto':'smooth'});else{targetX=index%cols;targetY=Math.floor(index/cols);wake()}};
+    const prefetch=i=>{if(i<0||i>=count)return;const img=new Image();img.src=links[i].href};
+    const updateViewer=i=>{
+      viewerIndex=(i+count)%count;
+      const link=links[viewerIndex],thumb=link.querySelector('img');
+      modalCaption.textContent=link.dataset.caption||thumb.alt||'';
+      modalCounter.textContent=(viewerIndex+1)+' / '+count;
+      const src=link.href;
+      const nextImg=new Image();
+      nextImg.onload=()=>{modalImage.src=src;modalImage.alt=thumb.alt||modalCaption.textContent;gsap?.to(modalImage,{opacity:1,duration:.22})};
+      nextImg.onerror=()=>{modalImage.src=thumb.currentSrc||thumb.src;modalImage.alt=thumb.alt||'';gsap?.to(modalImage,{opacity:1,duration:.22})};
+      modalImage.style.opacity='0';nextImg.src=src;
+      prefetch((viewerIndex+1)%count);prefetch((viewerIndex-1+count)%count);
+      updateFocus(viewerIndex);
+    };
+    const animateFlight=(from,to,src,done)=>{
+      if(!window.gsap||reduced.matches){done?.();return}
+      const clone=document.createElement('img');clone.className='fisheye-flight';clone.src=src;
+      Object.assign(clone.style,{left:from.left+'px',top:from.top+'px',width:from.width+'px',height:from.height+'px',borderRadius:'3px'});
+      document.body.append(clone);flight=clone;
+      gsap.to(clone,{left:to.left,top:to.top,width:to.width,height:to.height,duration:.58,ease:'power3.inOut',onComplete:()=>{clone.remove();flight=null;done?.()}});
+    };
+    const open=(i=index)=>{
+      if(modal?.classList.contains('is-open'))return;
+      viewerIndex=clamp(i,0,count-1);returnFocus=links[viewerIndex];const thumb=links[viewerIndex].querySelector('img');
+      modal.classList.add('is-open');modal.hidden=false;modal.setAttribute('aria-hidden','false');
+      previousOverflow=document.body.style.overflow;document.body.style.overflow='hidden';
+      document.querySelector('main')?.setAttribute('inert','');
+      modalImage.style.opacity='0';modalImage.src=thumb.currentSrc||thumb.src;modalImage.alt=thumb.alt;
+      modalCaption.textContent=links[viewerIndex].dataset.caption||thumb.alt||'';modalCounter.textContent=(viewerIndex+1)+' / '+count;
+      prefetch((viewerIndex+1)%count);prefetch((viewerIndex-1+count)%count);
+      dispatch('open',{index:viewerIndex,caption:modalCaption.textContent});
+      const start=thumb.getBoundingClientRect(),end=modalImage.getBoundingClientRect();
+      animateFlight(start,end,thumb.currentSrc||thumb.src,()=>{const sharp=new Image();sharp.onload=()=>{modalImage.src=links[viewerIndex].href;gsap?.to(modalImage,{opacity:1,duration:.3})};sharp.onerror=()=>{modalImage.style.opacity='1'};sharp.src=links[viewerIndex].href});
+      modal.querySelector('[data-fisheye-close]').focus();
+    };
+    const close=()=>{
+      if(!modal?.classList.contains('is-open'))return;
+      const link=links[viewerIndex],thumb=link.querySelector('img'),from=modalImage.getBoundingClientRect(),to=thumb.getBoundingClientRect();
+      const finish=()=>{
+        modal.classList.remove('is-open');modal.hidden=true;modal.setAttribute('aria-hidden','true');
+        document.body.style.overflow=previousOverflow;document.querySelector('main')?.removeAttribute('inert');
+        dispatch('close',{index:viewerIndex});returnFocus?.focus({preventScroll:true});
+      };
+      if(!reduced.matches)animateFlight(from,to,thumb.currentSrc||thumb.src,finish);else finish();
+    };
+    const next=()=>{modalImage.style.opacity='0';updateViewer(viewerIndex+1)};
+    const prev=()=>{modalImage.style.opacity='0';updateViewer(viewerIndex-1)};
+    const buildViewer=()=>{
+      modal=document.createElement('div');modal.className='fisheye-viewer';modal.hidden=true;modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-label','Bildansicht');modal.setAttribute('aria-hidden','true');modal.tabIndex=-1;
+      modal.innerHTML='<div class="fisheye-viewer__stage"><span class="fisheye-viewer__counter" aria-live="polite"></span><button class="fisheye-viewer__button fisheye-viewer__close" type="button" data-fisheye-close aria-label="Schliessen">×</button><button class="fisheye-viewer__button fisheye-viewer__prev" type="button" aria-label="Vorheriges Bild">‹</button><img class="fisheye-viewer__image" alt=""><button class="fisheye-viewer__button fisheye-viewer__next" type="button" aria-label="Nächstes Bild">›</button><p class="fisheye-viewer__caption"></p></div>';
+      document.body.append(modal);modalImage=modal.querySelector('.fisheye-viewer__image');modalCaption=modal.querySelector('.fisheye-viewer__caption');modalCounter=modal.querySelector('.fisheye-viewer__counter');modalStage=modal.querySelector('.fisheye-viewer__stage');
+      modal.querySelector('[data-fisheye-close]').addEventListener('click',close);modal.querySelector('.fisheye-viewer__prev').addEventListener('click',prev);modal.querySelector('.fisheye-viewer__next').addEventListener('click',next);
+      modal.addEventListener('click',e=>{if(e.target===modal)close()});
+      modal.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();close()}else if(e.key==='ArrowRight'){e.preventDefault();next()}else if(e.key==='ArrowLeft'){e.preventDefault();prev()}else if(e.key==='Tab'){const buttons=[...modal.querySelectorAll('button')],first=buttons[0],last=buttons[buttons.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}});
+      let startX=0;modalStage.addEventListener('touchstart',e=>{startX=e.changedTouches[0].clientX},{passive:true});modalStage.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-startX;if(Math.abs(dx)>55){if(dx<0)next();else prev()}},{passive:true});
+    };
+    const api={open,close,next,prev,focus,relax,setMagnify(value){cfg.magnify=clamp(Number(value)||1,1,6);wake()},revert(){
+      if(ticking&&window.gsap)gsap.ticker.remove(tick);ticking=false;window.removeEventListener('resize',onResize);modal?.remove();root.removeAttribute('data-layout');root.fisheyeGallery=null;cells.forEach((cell,i)=>{cell.classList.remove('is-focused');cell.style.cssText='';links[i].removeAttribute('tabindex')});grid.style.cssText='';
+    }};
+    root.fisheyeGallery=api;
+    const onResize=()=>{getDimensions();targetX=clamp(targetX,0,cols-1);targetY=clamp(targetY,0,rows-1);wake()};
+    const onKey=e=>{
+      if(modal?.classList.contains('is-open'))return;
+      let nextIndex=index;
+      if(e.key==='ArrowRight')nextIndex=index+1;else if(e.key==='ArrowLeft')nextIndex=index-1;else if(e.key==='ArrowDown')nextIndex=index+(layout==='strip'?1:cols);else if(e.key==='ArrowUp')nextIndex=index-(layout==='strip'?1:cols);else if(e.key==='Home')nextIndex=0;else if(e.key==='End')nextIndex=count-1;else return;
+      e.preventDefault();focus(clamp(nextIndex,0,count-1));
+    };
+    links.forEach((link,i)=>{
+      link.tabIndex=i===0?0:-1;
+      link.addEventListener('focus',()=>{active=true;targetX=layout==='strip'?i:i%cols;targetY=layout==='strip'?0:Math.floor(i/cols);updateFocus(i);wake()});
+      link.addEventListener('keydown',onKey);
+      link.addEventListener('click',e=>{e.preventDefault();open(i)});
+    });
+    grid.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){active=true;updateFromPointer(e.clientX,e.clientY)}else if(pointerStart){const dx=e.clientX-pointerStart.x,dy=e.clientY-pointerStart.y;if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.15){active=true;updateFromPointer(e.clientX,e.clientY)}}});
+    grid.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')pointerStart={x:e.clientX,y:e.clientY}});
+    grid.addEventListener('pointerup',()=>{pointerStart=null});
+    grid.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&!grid.contains(e.relatedTarget)){active=false;relax()}});
+    grid.addEventListener('click',e=>{const i=getCellIndex(e.target);if(i>=0&&e.detail===0){open(i)}});
+    buildViewer();getDimensions();updateFocus(0);currentX=targetX=0;currentY=targetY=0;renderTracks(true);
+    window.addEventListener('resize',onResize);
+    root.addEventListener('fisheye:destroy',api.revert,{once:true});
+    if(reduced.addEventListener)reduced.addEventListener('change',()=>{renderTracks(true);if(!reduced.matches)wake()});
+  });
+});
+</script>
+
 </body>
 </html>
