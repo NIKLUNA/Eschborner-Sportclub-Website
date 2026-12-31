@@ -21,7 +21,7 @@ a{color:var(--accent);text-underline-offset:.2em}
 a:hover{text-decoration-thickness:2px}
 a:active,button:active{opacity:.7}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-header{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.5rem;padding-top:1.25rem;padding-bottom:1.25rem;background:color-mix(in srgb,var(--base) 86%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);transition:transform .25s,opacity .25s}
+header{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.5rem;padding-top:1.25rem;padding-bottom:1.25rem;background:color-mix(in srgb,var(--base) 86%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);transition:transform .25s,opacity .25s}header.nav-hidden{transform:translateY(-100%);opacity:0;pointer-events:none}
 nav{display:flex;flex-wrap:wrap;justify-content:space-between;width:100%;gap:1.25rem}
 nav a{color:var(--text);text-decoration:none}
 nav a:hover{text-decoration:underline}
@@ -317,6 +317,25 @@ document.addEventListener('DOMContentLoaded',()=>{
 });
 </script>
 <script>
+const header=document.querySelector('header');
+const hero=document.querySelector('#hero');
+let lastScrollY=window.scrollY;
+let scrollDirectionFrame=false;
+window.addEventListener('scroll',()=>{
+  if(scrollDirectionFrame)return;
+  scrollDirectionFrame=true;
+  requestAnimationFrame(()=>{
+    const currentY=window.scrollY;
+    const heroBottom=hero?hero.offsetTop+hero.offsetHeight:0;
+    if(currentY<heroBottom- header.offsetHeight){
+      header.classList.remove('nav-hidden');
+    }else if(Math.abs(currentY-lastScrollY)>5){
+      header.classList.toggle('nav-hidden',currentY>lastScrollY);
+    }
+    lastScrollY=currentY;
+    scrollDirectionFrame=false;
+  });
+},{passive:true});
 const reduceMotion=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const scrollSections=[...document.querySelectorAll('main section')];
 let wheelAnimating=false;
