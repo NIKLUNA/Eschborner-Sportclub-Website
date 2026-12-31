@@ -328,7 +328,7 @@ window.addEventListener('scroll',()=>{
     const currentY=window.scrollY;
     const heroBottom=hero?hero.offsetTop+hero.offsetHeight:0;
     if(currentY<heroBottom- header.offsetHeight){
-      header.classList.remove('nav-hidden');
+      header.classList.add('nav-hidden');
     }else if(Math.abs(currentY-lastScrollY)>5){
       header.classList.toggle('nav-hidden',currentY>lastScrollY);
     }
