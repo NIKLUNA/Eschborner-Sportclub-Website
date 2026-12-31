@@ -96,17 +96,9 @@ section{scroll-snap-align:none}
 li{gap:0 .6rem}
 li b{min-width:7rem}
 }
-
-/* Liquid-wipe scene transitions */
-main section{position:relative;isolation:isolate;background:transparent}
-main section.liquid-scene{z-index:1;will-change:clip-path,filter;backface-visibility:hidden}
-main section.liquid-scene:first-of-type{clip-path:none!important;filter:none!important}
-#liquid-wipe-defs{position:absolute;width:0;height:0;overflow:hidden;pointer-events:none}
-@media(prefers-reduced-motion:reduce){main section.liquid-scene{clip-path:none!important;filter:none!important;will-change:auto}}
 </style>
 </head>
 <body>
-<svg id="liquid-wipe-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><filter id="liquid-wipe-filter" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.045" numOctaves="2" seed="8" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="0" xChannelSelector="R" yChannelSelector="G" /></filter></svg>
 
 <video id="scroll-video" src="assets/dojo.mp4" muted playsinline preload="auto" aria-hidden="true"></video>
 <header class="w">
@@ -396,35 +388,6 @@ document.addEventListener('DOMContentLoaded',()=>{
   };
   if(video.readyState>=1)setup();
   else video.addEventListener('loadedmetadata',setup,{once:true});
-});
-</script>
-<script id="liquid-wipe-scroll-scenes">
-document.addEventListener('DOMContentLoaded',()=>{
-  const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(reduce||!window.gsap||!window.ScrollTrigger)return;
-  gsap.registerPlugin(ScrollTrigger);
-  const scenes=gsap.utils.toArray('main > section');
-  const displacement=document.querySelector('#liquid-wipe-filter feDisplacementMap');
-  const turbulence=document.querySelector('#liquid-wipe-filter feTurbulence');
-  scenes.forEach((scene,index)=>{
-    if(index===0)return;
-    scene.classList.add('liquid-scene');
-    gsap.fromTo(scene,
-      {clipPath:'inset(100% 0% 0% 0%)'},
-      {clipPath:'inset(0% 0% 0% 0%)',ease:'none',
-       scrollTrigger:{trigger:scene,start:'top bottom',end:'top 5%',scrub:0.85,
-        onUpdate:self=>{
-          if(!displacement||!turbulence)return;
-          const edge=Math.sin(self.progress*Math.PI);
-          gsap.set(displacement,{attr:{scale:edge*42}});
-          gsap.set(turbulence,{attr:{baseFrequency:(0.008+edge*0.012)+' '+(0.035+edge*0.035)}});
-        },
-        onLeave:()=>{if(displacement)displacement.setAttribute('scale','0')},
-        onLeaveBack:()=>{if(displacement)displacement.setAttribute('scale','0')}
-       }}
-    );
-  });
-  ScrollTrigger.refresh();
 });
 </script>
 </body>
