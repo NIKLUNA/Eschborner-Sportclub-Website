@@ -21,7 +21,7 @@ a{color:var(--accent);text-underline-offset:.2em}
 a:hover{text-decoration-thickness:2px}
 a:active,button:active{opacity:.7}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-header{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.5rem;padding-top:1.25rem;padding-bottom:1.25rem;background:color-mix(in srgb,var(--base) 86%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);transition:transform .25s,opacity .25s}header.nav-hidden{transform:translateY(-100%);opacity:0;pointer-events:none}
+header{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.5rem;padding-top:1.25rem;padding-bottom:1.25rem;background:color-mix(in srgb,var(--base) 86%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);transition:transform .25s,opacity .25s}
 nav{display:flex;flex-wrap:wrap;justify-content:space-between;width:100%;gap:1.25rem}
 nav a{color:var(--text);text-decoration:none}
 nav a:hover{text-decoration:underline}
@@ -317,13 +317,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 });
 </script>
 <script>
-const header=document.querySelector('header');
-const hero=document.querySelector('#hero');
 const reduceMotion=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const sectionObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{
-  if(entry.target===hero)header.classList.toggle('nav-hidden',entry.isIntersecting);
-}),{threshold:0});
-sectionObserver.observe(hero);
 const scrollSections=[...document.querySelectorAll('main section')];
 let wheelAnimating=false;
 if(!reduceMotion){
