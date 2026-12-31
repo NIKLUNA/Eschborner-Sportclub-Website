@@ -336,11 +336,11 @@ if(!reduceMotion){
     if(next<0||next>=scrollSections.length)return;
     event.preventDefault();
     wheelAnimating=true;
-    const start=window.scrollY,target=positions[next],distance=target-start,duration=1100,begin=performance.now();
+    const start=window.scrollY,target=positions[next],distance=target-start,duration=1450,begin=performance.now();
     document.documentElement.classList.add('is-wheel-animating');
     function animate(now){
       const progress=Math.min(1,(now-begin)/duration);
-      const eased=.5*(1-Math.cos(Math.PI*progress));
+      const eased=progress<.5?4*progress*progress*progress:1-Math.pow(-2*progress+2,3)/2;
       window.scrollTo(0,start+distance*eased);
       if(progress<1)requestAnimationFrame(animate);
       else{window.scrollTo(0,target);document.documentElement.classList.remove('is-wheel-animating');wheelAnimating=false;}
