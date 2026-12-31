@@ -410,8 +410,8 @@ document.addEventListener('DOMContentLoaded',()=>{
     if(index===0)return;
     scene.classList.add('liquid-scene');
     gsap.fromTo(scene,
-      {clipPath:'inset(100% 0% 0% 0% round 46% 46% 0% 0%)'},
-      {clipPath:'inset(0% 0% 0% 0% round 0% 0% 0% 0%)',ease:'none',
+      {clipPath:'inset(100% 0% 0% 0%)'},
+      {clipPath:'inset(0% 0% 0% 0%)',ease:'none',
        scrollTrigger:{trigger:scene,start:'top bottom',end:'top 5%',scrub:0.85,
         onUpdate:self=>{
           if(!displacement||!turbulence)return;
