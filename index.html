@@ -11,7 +11,7 @@
 :root[data-theme=dark]{color-scheme:dark;--base:#151b19;--raised:#1e2623;--text:#e7ebe7;--soft:#a8b4ae;--line:#34403b;--accent:#e09aa4;--on:#241014}
 *{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth;scroll-padding-top:env(safe-area-inset-top,0px);scroll-snap-type:y mandatory}html.is-wheel-animating{scroll-snap-type:none!important;scroll-behavior:auto!important}
-body{background:var(--base);color:var(--text);font:1.0625rem/1.7 var(--body)}
+body{background:transparent;color:var(--text);font:1.0625rem/1.7 var(--body)}
 .w{max-width:60rem;margin:auto;padding:0 1.25rem}
 h1,h2,h3{font-family:var(--head);font-weight:500;line-height:1.2}
 h1{font-size:clamp(1.55rem,7vw,4.2rem);letter-spacing:-.03em;max-width:none}
@@ -21,7 +21,7 @@ a{color:var(--accent);text-underline-offset:.2em}
 a:hover{text-decoration-thickness:2px}
 a:active,button:active{opacity:.7}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-header{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.5rem;padding-top:1.25rem;padding-bottom:1.25rem;background:var(--base);border-bottom:1px solid var(--line);transition:transform .25s,opacity .25s}header.nav-hidden{transform:translateY(-100%);opacity:0;pointer-events:none}
+header{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.5rem;padding-top:1.25rem;padding-bottom:1.25rem;background:color-mix(in srgb,var(--base) 86%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);transition:transform .25s,opacity .25s}header.nav-hidden{transform:translateY(-100%);opacity:0;pointer-events:none}
 nav{display:flex;flex-wrap:wrap;justify-content:space-between;width:100%;gap:1.25rem}
 nav a{color:var(--text);text-decoration:none}
 nav a:hover{text-decoration:underline}
@@ -65,6 +65,9 @@ footer{border-top:1px solid var(--line);padding-top:2rem;padding-bottom:2rem;col
 
 
 body{overflow-x:clip}
+#scroll-video{position:fixed;inset:0;width:100%;height:100vh;height:100svh;object-fit:cover;opacity:.3;z-index:0;pointer-events:none}
+main,footer{position:relative;z-index:1}
+main section{background:transparent}
 #hero,#probe{position:relative;isolation:isolate;overflow:hidden;width:100vw;margin-left:calc(50% - 50vw);padding-left:max(1.25rem,env(safe-area-inset-left),calc(50vw - 28.75rem));padding-right:max(1.25rem,env(safe-area-inset-right),calc(50vw - 28.75rem))}#hero{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center}#probe{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center}
 #hero .btn{align-self:flex-start}
 #hero .hero-image,#probe video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.3;z-index:-1;pointer-events:none}
@@ -104,6 +107,7 @@ main section.liquid-scene:first-of-type{clip-path:none!important;filter:none!imp
 <body>
 <svg id="liquid-wipe-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><filter id="liquid-wipe-filter" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.045" numOctaves="2" seed="8" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="0" xChannelSelector="R" yChannelSelector="G" /></filter></svg>
 
+<video id="scroll-video" src="assets/dojo.mp4" muted playsinline preload="auto" aria-hidden="true"></video>
 <header class="w">
 <nav><a href="#hero">Home</a><a href="#kontakt">Kontakt</a></nav>
 </header>
@@ -111,7 +115,7 @@ main section.liquid-scene:first-of-type{clip-path:none!important;filter:none!imp
 <!-- Sektion 1: Hero -->
 <section id="hero">
 <!-- Hintergrundbild: assets/dojo.jpg -->
-<img class="hero-image" src="assets/dojo.jpg" alt="" aria-hidden="true">
+
 <h1><span class="hero-title-nowrap">Tibetisches Kung Fu</span><br><span class="hero-title-nowrap">in Eschborn</span></h1>
 <p class="lead">Für Kinder ab 4 Jahren, Teenager und Erwachsene. Ruhiger werden, sicherer auftreten, beweglich bleiben.</p>
 <a class="btn" href="#kontakt">Finde zu uns</a>
@@ -168,7 +172,7 @@ main section.liquid-scene:first-of-type{clip-path:none!important;filter:none!imp
 </section>
 <!-- Sektion 4: Probetraining -->
 <section id="probe">
-<video src="assets/dojo.mp4" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>
+
 <h2>Dein erstes Probetraining</h2>
 <p>Komm zu einer passenden Trainingszeit vorbei, es kostet nichts. Bring ein T-Shirt und eine lange Trainingshose mit, wir trainieren barfuß. Bei Minderjährigen muss ein Elternteil dabei sein.</p>
 <p style="margin-top:1.25rem"><a class="btn" href="#kontakt">Finde zu uns</a></p>
@@ -282,8 +286,6 @@ document.addEventListener('DOMContentLoaded',()=>{
   });
 
   // Auch Hero- und Probetraining-Hintergründe bewegen sich ausschliesslich vertikal.
-  verticalParallax('#hero .hero-image', '#hero', 58);
-  verticalParallax('#probe video', '#probe', 58);
 
   const heroTitle=document.querySelector('#hero h1');
   if(heroTitle){
@@ -327,12 +329,8 @@ const hero=document.querySelector('#hero');
 const reduceMotion=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const sectionObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{
   if(entry.target===hero)header.classList.toggle('nav-hidden',entry.isIntersecting);
-  const video=entry.target.querySelector('video');
-  if(!video)return;
-  if(reduceMotion){video.autoplay=false;video.pause();}
-  else if(entry.isIntersecting)video.play().catch(()=>{});else video.pause();
 }),{threshold:0});
-document.querySelectorAll('#hero,#probe').forEach(section=>sectionObserver.observe(section));
+sectionObserver.observe(hero);
 const scrollSections=[...document.querySelectorAll('main section')];
 let wheelAnimating=false;
 if(!reduceMotion){
@@ -365,6 +363,40 @@ document.querySelectorAll('.day').forEach(d=>d.hidden=!d.querySelector('li:not([
 });
 </script>
 
+<script id="scroll-video-scrub">
+document.addEventListener('DOMContentLoaded',()=>{
+  const video=document.querySelector('#scroll-video');
+  if(!video||!window.gsap||!window.ScrollTrigger||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  gsap.registerPlugin(ScrollTrigger);
+  let targetTime=0,currentTime=0,frame=0;
+  const smooth=.08;
+  const render=()=>{
+    currentTime+=(targetTime-currentTime)*smooth;
+    if(Math.abs(targetTime-currentTime)<.025)currentTime=targetTime;
+    if(video.readyState>=2&&Math.abs(video.currentTime-currentTime)>.035){
+      video.currentTime=Math.max(0,Math.min(video.duration||0,currentTime));
+    }
+    frame=requestAnimationFrame(render);
+  };
+  const setup=()=>{
+    if(!Number.isFinite(video.duration)||video.duration<=0)return;
+    targetTime=0;
+    currentTime=0;
+    video.currentTime=0;
+    ScrollTrigger.create({
+      trigger:'main',
+      start:'top top',
+      end:'bottom bottom',
+      invalidateOnRefresh:true,
+      onUpdate:self=>{targetTime=self.progress*video.duration}
+    });
+    if(!frame)frame=requestAnimationFrame(render);
+    ScrollTrigger.refresh();
+  };
+  if(video.readyState>=1)setup();
+  else video.addEventListener('loadedmetadata',setup,{once:true});
+});
+</script>
 <script id="liquid-wipe-scroll-scenes">
 document.addEventListener('DOMContentLoaded',()=>{
   const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
