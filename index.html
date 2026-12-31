@@ -364,5 +364,35 @@ document.querySelectorAll('li[data-g]').forEach(l=>l.hidden=!l.dataset.g.include
 document.querySelectorAll('.day').forEach(d=>d.hidden=!d.querySelector('li:not([hidden])'));
 });
 </script>
+
+<script id="liquid-wipe-scroll-scenes">
+document.addEventListener('DOMContentLoaded',()=>{
+  const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduce||!window.gsap||!window.ScrollTrigger)return;
+  gsap.registerPlugin(ScrollTrigger);
+  const scenes=gsap.utils.toArray('main > section');
+  const displacement=document.querySelector('#liquid-wipe-filter feDisplacementMap');
+  const turbulence=document.querySelector('#liquid-wipe-filter feTurbulence');
+  scenes.forEach((scene,index)=>{
+    if(index===0)return;
+    scene.classList.add('liquid-scene');
+    gsap.fromTo(scene,
+      {clipPath:'inset(100% 0% 0% 0% round 46% 46% 0% 0%)'},
+      {clipPath:'inset(0% 0% 0% 0% round 0% 0% 0% 0%)',ease:'none',
+       scrollTrigger:{trigger:scene,start:'top bottom',end:'top 5%',scrub:0.85,
+        onUpdate:self=>{
+          if(!displacement||!turbulence)return;
+          const edge=Math.sin(self.progress*Math.PI);
+          gsap.set(displacement,{attr:{scale:edge*42}});
+          gsap.set(turbulence,{attr:{baseFrequency:(0.008+edge*0.012)+' '+(0.035+edge*0.035)}});
+        },
+        onLeave:()=>{if(displacement)displacement.setAttribute('scale','0')},
+        onLeaveBack:()=>{if(displacement)displacement.setAttribute('scale','0')}
+       }}
+    );
+  });
+  ScrollTrigger.refresh();
+});
+</script>
 </body>
 </html>
