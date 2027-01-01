@@ -488,7 +488,7 @@ footer
   width:100%;
   height:100%;
   max-width:none;
-  object-fit:fill;
+  object-fit:contain;
   object-position:center;
   transform:none;
   pointer-events:none;
@@ -958,17 +958,23 @@ document.addEventListener('DOMContentLoaded',()=>{
     });
     const updateVideoRatio=(item,index)=>{
       const video=item.querySelector('video');
-      if(!video||!video.videoWidth||!video.videoHeight)return;
+      if(!video||video.videoWidth<=0||video.videoHeight<=0)return;
       const ratio=video.videoWidth/video.videoHeight;
-      if(Math.abs(ratios[index]-ratio)>.001){
-        ratios[index]=ratio;
-        compute();
-        wake();
-      }
+      ratios[index]=ratio;
+      item.dataset.ratio=video.videoWidth+'/'+video.videoHeight;
+      item.style.aspectRatio=ratio;
+      const height=viewport.clientHeight||Math.max(1,window.innerHeight*.55);
+      const exactWidth=height*ratio;
+      targetWidths[index]=exactWidth;
+      currentWidths[index]=exactWidth;
+      item.style.width=exactWidth+'px';
+      layout();
+      wake();
     };
     items.forEach((item,index)=>{
       const video=item.querySelector('video');
       if(!video)return;
+      video.preload='auto';
       video.addEventListener('loadedmetadata',()=>updateVideoRatio(item,index));
       if(video.readyState>=1)updateVideoRatio(item,index);
     });
