@@ -244,40 +244,47 @@ document.addEventListener('DOMContentLoaded',()=>{
   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches||!window.gsap||!window.ScrollTrigger)return;
   gsap.registerPlugin(ScrollTrigger);
 
-  // Vertikale Parallax-Bewegung: beim Eintritt von oben und unten neu starten.
-  const verticalParallax = (target, trigger = target, distance = 42) => {
-    gsap.fromTo(target,
-      { y: distance },
-      {
-        y: -distance * 0.45,
-        duration: 1.25,
-        ease: 'power2.inOut',
-        scrollTrigger: {
-          trigger,
-          start: 'top 90%',
-          toggleActions: 'restart none restart none'
-        }
+  // Section-Titel bewegen sich kontinuierlich und reversibel mit dem Scrollfortschritt.
+  document.querySelectorAll('main section h2').forEach(heading=>{
+    const section=heading.closest('section');
+    if(!section)return;
+    gsap.to(heading,{
+      y:-28,
+      ease:'none',
+      scrollTrigger:{
+        trigger:section,
+        start:'top bottom',
+        end:'bottom top',
+        scrub:.7,
+        invalidateOnRefresh:true
       }
-    );
-  };
-
-  document.querySelectorAll('main section h2').forEach(heading => {
-    gsap.fromTo(heading,
-      { y: 18 },
-      {
-        y: 0,
-        duration: 1.05,
-        ease: 'power2.out',
-        scrollTrigger: {
-          trigger: heading,
-          start: 'top 88%',
-          toggleActions: 'restart none restart none'
-        }
-      }
-    );
+    });
   });
 
-  // Auch Hero- und Probetraining-Hintergründe bewegen sich ausschliesslich vertikal.
+  // Die Bilder bewegen sich innerhalb ihrer unveränderten Galerie-Rahmen.
+  // Die Vergrösserung verhindert sichtbare Kanten während der Bewegung.
+  document.querySelectorAll('#impressionen .spine-gallery').forEach(gallery=>{
+    gallery.querySelectorAll('.spine-gallery__item img').forEach(img=>{
+      gsap.fromTo(img,
+        {yPercent:5,scale:1.1},
+        {
+          yPercent:-5,
+          scale:1.1,
+          ease:'none',
+          scrollTrigger:{
+            trigger:gallery,
+            start:'top bottom',
+            end:'bottom top',
+            scrub:.8,
+            invalidateOnRefresh:true
+          }
+        }
+      );
+    });
+  });
+
+  // Der scrollgesteuerte Hintergrundfilm bleibt bewusst unverändert.
+  // Seine Videoposition wird separat im Script "scroll-video-scrub" gesteuert.
 
   const heroTitle=document.querySelector('#hero h1');
   if(heroTitle){
@@ -286,33 +293,13 @@ document.addEventListener('DOMContentLoaded',()=>{
   gsap.from('#hero .lead',{y:24,opacity:0,filter:'blur(5px)',duration:.9,ease:'power2.out',delay:.65});
   gsap.from('#hero .btn',{y:18,opacity:0,duration:.8,ease:'power2.out',delay:.85});
   gsap.from('#hero .note',{y:18,opacity:0,duration:.8,ease:'power2.out',delay:1.05});
-  // Section-Titel und sämtliche Bildrahmen erhalten dieselbe vertikale,
-  // bei jedem erneuten Eintritt von oben oder unten startende Bewegung.
-  const sectionImages = gsap.utils.toArray(
-    '#impressionen .impression-placeholder, #schule .teacher-photo'
-  );
-  sectionImages.forEach((frame, index) => {
-    gsap.fromTo(frame,
-      { y: 46, opacity: 0 },
-      {
-        y: -20,
-        opacity: 1,
-        duration: 1.15,
-        ease: 'power2.inOut',
-        delay: (index % 3) * 0.08,
-        scrollTrigger: {
-          trigger: frame,
-          start: 'top 92%',
-          toggleActions: 'restart none restart none'
-        }
-      }
-    );
-  });
+
   document.querySelectorAll('#kurse .two>div,#probe>p,#schule .two>div,#kontakt .two>div').forEach((item,index)=>{
     item.classList.add('gsap-content');
     gsap.from(item,{y:28,opacity:0,duration:.85,ease:'power2.out',delay:(index%2)*.12,scrollTrigger:{trigger:item,start:'top 91%',toggleActions:'restart none restart none'}});
   });
   ScrollTrigger.refresh();
+  requestAnimationFrame(()=>ScrollTrigger.refresh());
 });
 </script>
 <script>
