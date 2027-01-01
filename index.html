@@ -1098,10 +1098,10 @@ function isInSnapZone(direction,y=window.scrollY){
   if(distance<=0)return false;
   return direction>0?y>=start+distance*.75:y<=start+distance*.25;
 }
-function animateToSection(direction,duration){
-  if(sectionAnimating||!isInSnapZone(direction))return false;
+function animateToSection(direction,duration,triggerY=window.scrollY){
+  if(sectionAnimating||!isInSnapZone(direction,triggerY))return false;
   const positions=getSectionPositions();
-  const current=getCurrentSectionIndex(positions,window.scrollY);
+  const current=getCurrentSectionIndex(positions,triggerY);
   const next=current+direction;
   if(next<0||next>=scrollSections.length)return false;
   sectionAnimating=true;
@@ -1130,13 +1130,14 @@ if(!reduceMotion){
   },{passive:false});
 
   if('ontouchstart' in window||navigator.maxTouchPoints>0){
-    let touchStart=null,touchDirection=0,touchCaptured=false;
+    let touchStart=null,touchDirection=0,touchCaptured=false,touchProjectedY=0;
     window.addEventListener('touchstart',event=>{
       if(event.touches.length!==1){touchStart=null;return;}
       const touch=event.touches[0];
       touchStart={x:touch.clientX,y:touch.clientY,scrollY:window.scrollY};
       touchDirection=0;
       touchCaptured=false;
+      touchProjectedY=touchStart.scrollY;
     },{passive:true});
     window.addEventListener('touchmove',event=>{
       if(!touchStart||event.touches.length!==1||sectionAnimating)return;
@@ -1148,10 +1149,11 @@ if(!reduceMotion){
       if(!isInSnapZone(direction,projectedY))return;
       event.preventDefault();
       touchDirection=direction;
+      touchProjectedY=projectedY;
       touchCaptured=true;
     },{passive:false});
     window.addEventListener('touchend',()=>{
-      if(touchCaptured&&touchDirection)animateToSection(touchDirection,1100);
+      if(touchCaptured&&touchDirection)animateToSection(touchDirection,1100,touchProjectedY);
       touchStart=null;
       touchDirection=0;
       touchCaptured=false;
