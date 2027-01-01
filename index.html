@@ -766,14 +766,14 @@ main section
 <div class="spine-gallery" data-spine-gallery data-start="3" data-open="0.48" data-open-narrow="0.68" data-narrow-below="640" data-spread="1.05" data-spread-narrow="0.55" data-spine="12" data-ease="7" data-ripple="1">
 <div class="spine-gallery__viewport" data-spine-viewport tabindex="0" role="group" aria-roledescription="Videogalerie" aria-label="Interaktive Videogalerie. Mit Maus bewegen, Kacheln auswählen oder mit den Pfeiltasten navigieren. Nur das ausgewählte Video wird abgespielt.">
 <ol class="spine-gallery__track" data-spine-track>
-<li class="spine-gallery__item" data-spine-item data-ratio="688/576"><video muted playsinline webkit-playsinline loop preload="none" poster="assets/1-poster.jpeg" aria-label="Kung-Fu-Video 1"><source src="assets/1.mp4" type="video/mp4"></video></li>
-<li class="spine-gallery__item" data-spine-item data-ratio="464/832"><video muted playsinline webkit-playsinline loop preload="none" poster="assets/2-poster.jpeg" aria-label="Kung-Fu-Video 2"><source src="assets/2.mp4" type="video/mp4"></video></li>
-<li class="spine-gallery__item" data-spine-item data-ratio="688/576"><video muted playsinline webkit-playsinline loop preload="none" poster="assets/3-poster.jpeg" aria-label="Kung-Fu-Video 3"><source src="assets/3.mp4" type="video/mp4"></video></li>
-<li class="spine-gallery__item" data-spine-item data-ratio="688/576"><video muted playsinline webkit-playsinline loop autoplay preload="auto" poster="assets/4-poster.jpeg" aria-label="Kung-Fu-Video 4"><source src="assets/4.mp4" type="video/mp4"></video></li>
-<li class="spine-gallery__item" data-spine-item data-ratio="688/576"><video muted playsinline webkit-playsinline loop preload="none" poster="assets/5-poster.jpeg" aria-label="Kung-Fu-Video 5"><source src="assets/5.mp4" type="video/mp4"></video></li>
-<li class="spine-gallery__item" data-spine-item data-ratio="464/832"><video muted playsinline webkit-playsinline loop preload="none" poster="assets/6-poster.jpeg" aria-label="Kung-Fu-Video 6"><source src="assets/6.mp4" type="video/mp4"></video></li>
-<li class="spine-gallery__item" data-spine-item data-ratio="1280/720"><video muted playsinline webkit-playsinline loop preload="none" aria-label="Kung-Fu-Video 7"><source src="assets/7.mp4" type="video/mp4"></video></li>
-<li class="spine-gallery__item" data-spine-item data-ratio="1024/576"><video muted playsinline webkit-playsinline loop preload="none" poster="assets/8-poster.jpeg" aria-label="Kung-Fu-Video 8"><source src="assets/8.mp4" type="video/mp4"></video></li>
+<li class="spine-gallery__item" data-spine-item><video muted playsinline webkit-playsinline loop preload="none" poster="assets/1-poster.jpeg" aria-label="Kung-Fu-Video 1"><source src="assets/1.mp4" type="video/mp4"></video></li>
+<li class="spine-gallery__item" data-spine-item><video muted playsinline webkit-playsinline loop preload="none" poster="assets/2-poster.jpeg" aria-label="Kung-Fu-Video 2"><source src="assets/2.mp4" type="video/mp4"></video></li>
+<li class="spine-gallery__item" data-spine-item><video muted playsinline webkit-playsinline loop preload="none" poster="assets/3-poster.jpeg" aria-label="Kung-Fu-Video 3"><source src="assets/3.mp4" type="video/mp4"></video></li>
+<li class="spine-gallery__item" data-spine-item><video muted playsinline webkit-playsinline loop autoplay preload="auto" poster="assets/4-poster.jpeg" aria-label="Kung-Fu-Video 4"><source src="assets/4.mp4" type="video/mp4"></video></li>
+<li class="spine-gallery__item" data-spine-item><video muted playsinline webkit-playsinline loop preload="none" poster="assets/5-poster.jpeg" aria-label="Kung-Fu-Video 5"><source src="assets/5.mp4" type="video/mp4"></video></li>
+<li class="spine-gallery__item" data-spine-item><video muted playsinline webkit-playsinline loop preload="none" poster="assets/6-poster.jpeg" aria-label="Kung-Fu-Video 6"><source src="assets/6.mp4" type="video/mp4"></video></li>
+<li class="spine-gallery__item" data-spine-item><video muted playsinline webkit-playsinline loop preload="none" aria-label="Kung-Fu-Video 7"><source src="assets/7.mp4" type="video/mp4"></video></li>
+<li class="spine-gallery__item" data-spine-item><video muted playsinline webkit-playsinline loop preload="none" poster="assets/8-poster.jpeg" aria-label="Kung-Fu-Video 8"><source src="assets/8.mp4" type="video/mp4"></video></li>
 </ol></div></div>
 </section>
 <!-- Sektion 5: Trainer -->
@@ -916,16 +916,15 @@ document.addEventListener('DOMContentLoaded',()=>{
     if(!viewport||!track||!count||!window.gsap)return;
     const cfg={start:Math.max(0,Math.min(count-1,Number(root.dataset.start)||0)),open:Number(root.dataset.open)||.48,openNarrow:Number(root.dataset.openNarrow)||.68,narrowBelow:Number(root.dataset.narrowBelow)||640,spread:Number(root.dataset.spread)||1.05,spreadNarrow:Number(root.dataset.spreadNarrow)||.55,minSpine:Number(root.dataset.spine)||10,ease:Number(root.dataset.ease)||7,ripple:Number(root.dataset.ripple)||1};
     const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let width=viewport.clientWidth||window.innerWidth,narrow=width<cfg.narrowBelow,target=cfg.start,current=cfg.start,held=null,active=cfg.start,velocity=0,trackX=0,dragging=false,dragStartX=0,dragStartIndex=0,ticking=false,selectedVideoIndex=-1;
+    let width=viewport.clientWidth||window.innerWidth,narrow=width<cfg.narrowBelow,target=cfg.start,current=cfg.start,held=null,active=cfg.start,velocity=0,trackX=0,dragging=false,dragStartX=0,dragStartIndex=0,ticking=false;
     const currentWidths=new Float64Array(count),targetWidths=new Float64Array(count);
     const weights=new Float64Array(count);
     const activateVideo=i=>{
-      selectedVideoIndex=Math.max(0,Math.min(count-1,i));
       items.forEach((item,index)=>{
         const video=item.querySelector('video');
         if(!video)return;
         video.muted=true;
-        if(index===selectedVideoIndex){
+        if(index===i){
           if(video.paused&&video.dataset.playRequested!=='true'){
             video.dataset.playRequested='true';
             const playback=video.play();
@@ -941,7 +940,6 @@ document.addEventListener('DOMContentLoaded',()=>{
       });
     };
     const pauseAllVideos=()=>{
-      selectedVideoIndex=-1;
       items.forEach(item=>{
         const video=item.querySelector('video');
         if(!video)return;
@@ -956,7 +954,6 @@ document.addEventListener('DOMContentLoaded',()=>{
     const compute=(focus,extra=0)=>{
       const open=openWidth();
       const spread=Math.max(.3,(narrow?cfg.spreadNarrow:cfg.spread)+extra);
-      root.style.setProperty('--spine-panel',open+'px');
       let sum=0;
       for(let i=0;i<count;i++){
         const d=i-focus;
