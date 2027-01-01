@@ -953,8 +953,20 @@ document.addEventListener('DOMContentLoaded',()=>{
     };
     const openWidth=()=>width*(narrow?cfg.openNarrow:cfg.open);
     const ratios=items.map(item=>{
+      const video=item.querySelector('video');
       const [w,h]=(item.dataset.ratio||'1/1').split('/').map(Number);
-      return w>0&&h>0?w/h:1;
+      const fallback=w>0&&h>0?w/h:1;
+      if(video){
+        const updateRatio=()=>{
+          if(video.videoWidth>0&&video.videoHeight>0){
+            ratios[items.indexOf(item)]=video.videoWidth/video.videoHeight;
+            compute();
+          }
+        };
+        video.addEventListener('loadedmetadata',updateRatio,{once:true});
+        if(video.readyState>=1)updateRatio();
+      }
+      return fallback;
     });
     const compute=()=>{
       const height=viewport.clientHeight||Math.max(1,window.innerHeight*.55);
