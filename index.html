@@ -1047,6 +1047,21 @@ document.addEventListener('DOMContentLoaded',()=>{
   gsap.from('#hero .btn',{y:18,opacity:0,duration:.8,ease:'power2.out',delay:.85});
   gsap.from('#hero .note',{y:18,opacity:0,duration:.8,ease:'power2.out',delay:1.05});
 
+  gsap.fromTo('#zeiten .plan',
+    {opacity:0},
+    {
+      opacity:1,
+      duration:1.4,
+      delay:1,
+      ease:'power2.out',
+      scrollTrigger:{
+        trigger:'#zeiten',
+        start:'top 65%',
+        toggleActions:'play reverse play reverse'
+      }
+    }
+  );
+
   document.querySelectorAll('#kurse .two>div,#probe>p,#schule .two>div,#kontakt .two>div').forEach((item,index)=>{
     item.classList.add('gsap-content');
     gsap.from(item,{y:28,opacity:0,duration:.85,ease:'power2.out',delay:(index%2)*.12,scrollTrigger:{trigger:item,start:'top 91%',toggleActions:'restart none restart none'}});
