@@ -244,42 +244,54 @@ document.addEventListener('DOMContentLoaded',()=>{
   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches||!window.gsap||!window.ScrollTrigger)return;
   gsap.registerPlugin(ScrollTrigger);
 
-  // Section-Titel bewegen sich kontinuierlich und reversibel mit dem Scrollfortschritt.
-  document.querySelectorAll('main section h2').forEach(heading=>{
-    const section=heading.closest('section');
-    if(!section)return;
-    gsap.to(heading,{
-      y:-28,
-      ease:'none',
-      scrollTrigger:{
-        trigger:section,
-        start:'top bottom',
-        end:'bottom top',
-        scrub:.7,
-        invalidateOnRefresh:true
-      }
-    });
-  });
+  // Parallax-Distanzen werden je nach verfügbarer Bildschirmbreite angepasst.
+  // gsap.matchMedia baut die ScrollTrigger beim Wechsel der Gerätegrösse neu auf.
+  const parallaxMedia=gsap.matchMedia();
+  parallaxMedia.add({
+    desktop:'(min-width: 74.01rem)',
+    tablet:'(min-width: 48.01rem) and (max-width: 74rem)',
+    mobile:'(max-width: 48rem)'
+  },context=>{
+    const headingDistance=context.conditions.desktop?-28:context.conditions.tablet?-20:-14;
+    const imageTravel=context.conditions.desktop?5:context.conditions.tablet?3.5:2.5;
+    const imageScale=context.conditions.desktop?1.1:context.conditions.tablet?1.08:1.06;
 
-  // Die Bilder bewegen sich innerhalb ihrer unveränderten Galerie-Rahmen.
-  // Die Vergrösserung verhindert sichtbare Kanten während der Bewegung.
-  document.querySelectorAll('#impressionen .spine-gallery').forEach(gallery=>{
-    gallery.querySelectorAll('.spine-gallery__item img').forEach(img=>{
-      gsap.fromTo(img,
-        {yPercent:5,scale:1.1},
-        {
-          yPercent:-5,
-          scale:1.1,
-          ease:'none',
-          scrollTrigger:{
-            trigger:gallery,
-            start:'top bottom',
-            end:'bottom top',
-            scrub:.8,
-            invalidateOnRefresh:true
-          }
+    // Section-Titel bewegen sich kontinuierlich und reversibel mit dem Scrollfortschritt.
+    document.querySelectorAll('main section h2').forEach(heading=>{
+      const section=heading.closest('section');
+      if(!section)return;
+      gsap.to(heading,{
+        y:headingDistance,
+        ease:'none',
+        scrollTrigger:{
+          trigger:section,
+          start:'top bottom',
+          end:'bottom top',
+          scrub:.7,
+          invalidateOnRefresh:true
         }
-      );
+      });
+    });
+
+    // Auf schmalen Displays wird die Bildbewegung reduziert; die Rahmen bleiben unverändert.
+    document.querySelectorAll('#impressionen .spine-gallery').forEach(gallery=>{
+      gallery.querySelectorAll('.spine-gallery__item img').forEach(img=>{
+        gsap.fromTo(img,
+          {yPercent:imageTravel,scale:imageScale},
+          {
+            yPercent:-imageTravel,
+            scale:imageScale,
+            ease:'none',
+            scrollTrigger:{
+              trigger:gallery,
+              start:'top bottom',
+              end:'bottom top',
+              scrub:.8,
+              invalidateOnRefresh:true
+            }
+          }
+        );
+      });
     });
   });
 
