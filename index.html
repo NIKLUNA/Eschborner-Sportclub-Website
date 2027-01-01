@@ -420,21 +420,29 @@ footer
     gap:.6rem
   }
 }
+#impressionen
+{
+  height:100svh;
+  min-height:100svh;
+  padding-top:calc(var(--s)*.75);
+  padding-bottom:calc(var(--s)*.75)
+}
 .spine-gallery
 {
   width:100%;
-  margin:1.25rem 0 0;
+  flex:1 1 0;
+  margin:0;
   display:flex;
-  align-items:center;
+  align-items:stretch;
   justify-content:center;
   min-height:0
 }
 .spine-gallery__viewport
 {
   width:100%;
-  height:min(56.25vw,62svh);
-  min-height:260px;
-  max-height:680px;
+  height:100%;
+  min-height:0;
+  max-height:none;
   overflow:hidden;
   touch-action:pan-y;
   outline:none;
@@ -478,8 +486,8 @@ footer
   position:absolute;
   top:50%;
   left:50%;
-  height:102%;
-  width:auto;
+  width:100%;
+  height:100%;
   max-width:none;
   object-fit:contain;
   object-position:center;
@@ -499,15 +507,16 @@ footer
 }
 @media(max-width:48rem)
 {
-  .spine-gallery
+  #impressionen
   {
-    margin-top:1rem
+    height:100svh;
+    min-height:100svh
   }
   .spine-gallery__viewport
   {
-    height:58svh;
-    min-height:250px;
-    max-height:520px
+    height:100%;
+    min-height:0;
+    max-height:none
   }
 }
 @media(prefers-reduced-motion:reduce)
@@ -758,13 +767,13 @@ main section
 <div class="spine-gallery" data-spine-gallery data-start="2" data-open="0.48" data-open-narrow="0.68" data-narrow-below="640" data-spread="1.05" data-spread-narrow="0.55" data-spine="12" data-ease="7" data-ripple="1">
 <div class="spine-gallery__viewport" data-spine-viewport tabindex="0" role="group" aria-roledescription="Videogalerie" aria-label="Interaktive Videogalerie. Mit Maus bewegen, Kacheln auswählen oder mit den Pfeiltasten navigieren. Nur das ausgewählte Video wird abgespielt.">
 <ol class="spine-gallery__track" data-spine-track>
-<li class="spine-gallery__item" data-spine-item><video muted playsinline webkit-playsinline loop preload="none" poster="assets/1-poster.jpg" aria-label="Kung-Fu-Video 1"><source src="assets/1.mp4" type="video/mp4"></video></li>
-<li class="spine-gallery__item" data-spine-item><video muted playsinline webkit-playsinline loop preload="none" poster="assets/2-poster.jpg" aria-label="Kung-Fu-Video 2"><source src="assets/2.mp4" type="video/mp4"></video></li>
-<li class="spine-gallery__item" data-spine-item><video muted playsinline webkit-playsinline loop autoplay preload="auto" poster="assets/3-poster.jpg" aria-label="Kung-Fu-Video 3"><source src="assets/3.mp4" type="video/mp4"></video></li>
-<li class="spine-gallery__item" data-spine-item><video muted playsinline webkit-playsinline loop preload="none" poster="assets/4-poster.jpg" aria-label="Kung-Fu-Video 4"><source src="assets/4.mp4" type="video/mp4"></video></li>
-<li class="spine-gallery__item" data-spine-item><video muted playsinline webkit-playsinline loop preload="none" poster="assets/5-poster.jpg" aria-label="Kung-Fu-Video 5"><source src="assets/5.mp4" type="video/mp4"></video></li>
-<li class="spine-gallery__item" data-spine-item><video muted playsinline webkit-playsinline loop preload="none" poster="assets/6-poster.jpg" aria-label="Kung-Fu-Video 6"><source src="assets/6.mp4" type="video/mp4"></video></li>
-<li class="spine-gallery__item" data-spine-item><video muted playsinline webkit-playsinline loop preload="none" aria-label="Kung-Fu-Video 7"><source src="assets/7.mp4" type="video/mp4"></video></li>
+<li class="spine-gallery__item" data-spine-item data-ratio="688/576"><video muted playsinline webkit-playsinline loop preload="none" poster="assets/1-poster.jpg" aria-label="Kung-Fu-Video 1"><source src="assets/1.mp4" type="video/mp4"></video></li>
+<li class="spine-gallery__item" data-spine-item data-ratio="464/832"><video muted playsinline webkit-playsinline loop preload="none" poster="assets/2-poster.jpg" aria-label="Kung-Fu-Video 2"><source src="assets/2.mp4" type="video/mp4"></video></li>
+<li class="spine-gallery__item" data-spine-item data-ratio="688/576"><video muted playsinline webkit-playsinline loop autoplay preload="auto" poster="assets/3-poster.jpg" aria-label="Kung-Fu-Video 3"><source src="assets/3.mp4" type="video/mp4"></video></li>
+<li class="spine-gallery__item" data-spine-item data-ratio="688/576"><video muted playsinline webkit-playsinline loop preload="none" poster="assets/4-poster.jpg" aria-label="Kung-Fu-Video 4"><source src="assets/4.mp4" type="video/mp4"></video></li>
+<li class="spine-gallery__item" data-spine-item data-ratio="688/576"><video muted playsinline webkit-playsinline loop preload="none" poster="assets/5-poster.jpg" aria-label="Kung-Fu-Video 5"><source src="assets/5.mp4" type="video/mp4"></video></li>
+<li class="spine-gallery__item" data-spine-item data-ratio="464/832"><video muted playsinline webkit-playsinline loop preload="none" poster="assets/6-poster.jpg" aria-label="Kung-Fu-Video 6"><source src="assets/6.mp4" type="video/mp4"></video></li>
+<li class="spine-gallery__item" data-spine-item data-ratio="1024/576"><video muted playsinline webkit-playsinline loop preload="none" aria-label="Kung-Fu-Video 7"><source src="assets/7.mp4" type="video/mp4"></video></li>
 </ol></div></div>
 </section>
 <!-- Sektion 5: Trainer -->
@@ -943,14 +952,10 @@ document.addEventListener('DOMContentLoaded',()=>{
       });
     };
     const openWidth=()=>width*(narrow?cfg.openNarrow:cfg.open);
-    const compute=(focus,extra=0)=>{
-      const open=openWidth(),spread=Math.max(.3,(narrow?cfg.spreadNarrow:cfg.spread)+extra);
-      root.style.setProperty('--spine-panel',open+'px');
-      const weights=new Float64Array(count);let sum=0;
-      for(let i=0;i<count;i++){const d=i-focus;weights[i]=Math.exp(-(d*d)/(2*spread*spread));sum+=weights[i]}
-      const minTotal=count*cfg.minSpine,available=Math.max(width,minTotal),distributable=Math.max(0,available-minTotal);
-      for(let i=0;i<count;i++)targetWidths[i]=cfg.minSpine+weights[i]/sum*distributable;
-      if(available===width&&count>1){const peak=weights[Math.round(Math.max(0,Math.min(count-1,focus)))];if(peak>0){let scaled=0;for(let i=0;i<count;i++){targetWidths[i]=Math.max(cfg.minSpine,weights[i]/peak*open);scaled+=targetWidths[i]}const factor=width/scaled;for(let i=0;i<count;i++)targetWidths[i]*=factor}}
+    const ratios=items.map(item=>Number(item.dataset.ratio)||1);
+    const compute=()=>{
+      const height=viewport.clientHeight||Math.max(1,window.innerHeight*.55);
+      for(let i=0;i<count;i++)targetWidths[i]=height*ratios[i];
     };
     const layout=()=>{
       let total=0,center=0;
