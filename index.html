@@ -1272,6 +1272,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   const smooth=.08;
 
   const render=()=>{
+    frame=0;
     currentTime+=(targetTime-currentTime)*smooth;
     if(Math.abs(targetTime-currentTime)<.025)currentTime=targetTime;
     if(video.readyState>=2&&Math.abs(video.currentTime-currentTime)>.035){
@@ -1279,7 +1280,7 @@ document.addEventListener('DOMContentLoaded',()=>{
         video.currentTime=Math.max(0,Math.min(video.duration,currentTime));
       }catch(error){}
     }
-    frame=requestAnimationFrame(render);
+    if(Math.abs(targetTime-currentTime)>.025)frame=requestAnimationFrame(render);
   };
 
   const setup=()=>{
@@ -1293,7 +1294,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       start:'top top',
       end:'bottom bottom',
       invalidateOnRefresh:true,
-      onUpdate:self=>{targetTime=self.progress*video.duration}
+      onUpdate:self=>{targetTime=self.progress*video.duration;if(!frame)frame=requestAnimationFrame(render)}
     });
     if(!frame)frame=requestAnimationFrame(render);
     ScrollTrigger.refresh();
