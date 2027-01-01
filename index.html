@@ -862,19 +862,36 @@ document.addEventListener('DOMContentLoaded',()=>{
       <h3>9. Pflicht zur Bereitstellung von Daten</h3>
       <p>Die Bereitstellung personenbezogener Daten ist für den rein informatorischen Besuch dieser Website nicht gesetzlich oder vertraglich vorgeschrieben. Ohne die für die technische Auslieferung erforderlichen Verbindungsdaten kann die Website jedoch nicht aufgerufen werden.</p>`
   };
-  let previousFocus=null;
+  let previousFocus=null,previousBodyOverflow='';
+  const backgroundRoots=[...document.querySelectorAll('body > header,body > main,body > footer')];
+  const backgroundState=backgroundRoots.map(element=>({
+    element,
+    inert:element.inert,
+    ariaHidden:element.getAttribute('aria-hidden')
+  }));
   function openLegal(type){
     if(!legal[type])return;
     previousFocus=document.activeElement;
+    previousBodyOverflow=document.body.style.overflow;
     content.innerHTML=legal[type];
     overlay.hidden=false;
+    backgroundState.forEach(({element})=>{
+      element.inert=true;
+      element.setAttribute('aria-hidden','true');
+    });
     document.body.style.overflow='hidden';
     dialog.focus();
   }
   function closeLegal(){
+    if(overlay.hidden)return;
     overlay.hidden=true;
-    document.body.style.overflow='';
-    previousFocus?.focus();
+    backgroundState.forEach(({element,inert,ariaHidden})=>{
+      element.inert=inert;
+      if(ariaHidden===null)element.removeAttribute('aria-hidden');
+      else element.setAttribute('aria-hidden',ariaHidden);
+    });
+    document.body.style.overflow=previousBodyOverflow;
+    if(previousFocus&&typeof previousFocus.focus==='function')previousFocus.focus();
   }
   document.querySelectorAll('[data-legal-open]').forEach(link=>link.addEventListener('click',event=>{
     event.preventDefault();
@@ -883,7 +900,28 @@ document.addEventListener('DOMContentLoaded',()=>{
   overlay.querySelector('[data-legal-close]').addEventListener('click',closeLegal);
   overlay.addEventListener('click',event=>{if(event.target===overlay)closeLegal()});
   document.addEventListener('keydown',event=>{
-    if(event.key==='Escape'&&!overlay.hidden)closeLegal();
+    if(overlay.hidden)return;
+    if(event.key==='Escape'){
+      event.preventDefault();
+      closeLegal();
+      return;
+    }
+    if(event.key!=='Tab')return;
+    const focusable=[...dialog.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')]
+      .filter(element=>!element.hidden&&element.getAttribute('aria-hidden')!=='true'&&element.getClientRects().length);
+    if(!focusable.length){
+      event.preventDefault();
+      dialog.focus();
+      return;
+    }
+    const first=focusable[0],last=focusable[focusable.length-1];
+    if(event.shiftKey&&(document.activeElement===first||document.activeElement===dialog)){
+      event.preventDefault();
+      last.focus();
+    }else if(!event.shiftKey&&(document.activeElement===last||document.activeElement===dialog)){
+      event.preventDefault();
+      first.focus();
+    }
   });
 });
 </script>
