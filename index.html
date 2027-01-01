@@ -1221,7 +1221,7 @@ function isInSnapZone(direction,y=window.scrollY){
   if(next<0||next>=positions.length)return false;
   const start=positions[current],end=positions[next],distance=end-start;
   if(distance<=0)return false;
-  return direction>0?y>=start+distance*.75:y<=start+distance*.25;
+  return direction>0?y>=start+distance*.65:y<=start+distance*.35;
 }
 function animateToSection(direction,duration,triggerY=window.scrollY){
   if(sectionAnimating||!isInSnapZone(direction,triggerY))return false;
