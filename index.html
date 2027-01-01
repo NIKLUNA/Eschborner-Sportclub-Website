@@ -1064,7 +1064,37 @@ document.addEventListener('DOMContentLoaded',()=>{
     }
   );
 
-  document.querySelectorAll('#kurse .two>div,#probe>p,#schule .two>div,#kontakt .two>div').forEach((item,index)=>{
+  gsap.fromTo('#impressionen .spine-gallery',
+    {opacity:0},
+    {
+      opacity:1,
+      duration:2,
+      delay:1,
+      ease:'power2.out',
+      scrollTrigger:{
+        trigger:'#impressionen .spine-gallery',
+        start:'top 85%',
+        toggleActions:'restart reverse restart reverse'
+      }
+    }
+  );
+
+  gsap.fromTo('#kurse .two',
+    {opacity:0},
+    {
+      opacity:1,
+      duration:2,
+      delay:1,
+      ease:'power2.out',
+      scrollTrigger:{
+        trigger:'#kurse .two',
+        start:'top 85%',
+        toggleActions:'restart reverse restart reverse'
+      }
+    }
+  );
+
+  document.querySelectorAll('#probe>p,#schule .two>div,#kontakt .two>div').forEach((item,index)=>{
     item.classList.add('gsap-content');
     gsap.from(item,{y:28,opacity:0,duration:.85,ease:'power2.out',delay:(index%2)*.12,scrollTrigger:{trigger:item,start:'top 91%',toggleActions:'restart none restart none'}});
   });
