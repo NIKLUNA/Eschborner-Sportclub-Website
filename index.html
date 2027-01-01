@@ -1064,35 +1064,33 @@ document.addEventListener('DOMContentLoaded',()=>{
     }
   );
 
-  gsap.fromTo('#impressionen .spine-gallery',
-    {opacity:0},
-    {
-      opacity:1,
-      duration:4,
-      delay:.5,
-      ease:'power2.out',
-      scrollTrigger:{
-        trigger:'#impressionen .spine-gallery',
-        start:'top 85%',
-        toggleActions:'restart reverse restart reverse'
+  function addScrollFade(target){
+    gsap.fromTo(target,
+      {opacity:0},
+      {
+        opacity:1,
+        duration:4,
+        delay:.5,
+        ease:'power2.out',
+        scrollTrigger:{
+          trigger:target,
+          start:'top 85%',
+          toggleActions:'restart none restart none'
+        }
       }
-    }
-  );
+    );
 
-  gsap.fromTo('#kurse .two',
-    {opacity:0},
-    {
-      opacity:1,
-      duration:4,
-      delay:.5,
-      ease:'power2.out',
-      scrollTrigger:{
-        trigger:'#kurse .two',
-        start:'top 85%',
-        toggleActions:'restart reverse restart reverse'
-      }
-    }
-  );
+    ScrollTrigger.create({
+      trigger:target,
+      start:'bottom bottom',
+      end:'top top',
+      onLeave:()=>gsap.set(target,{opacity:0}),
+      onLeaveBack:()=>gsap.set(target,{opacity:0})
+    });
+  }
+
+  addScrollFade('#impressionen .spine-gallery');
+  addScrollFade('#kurse .two');
 
   document.querySelectorAll('#probe>p,#schule .two>div,#kontakt .two>div').forEach((item,index)=>{
     item.classList.add('gsap-content');
