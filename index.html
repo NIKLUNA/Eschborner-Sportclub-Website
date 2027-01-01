@@ -473,7 +473,7 @@ footer
 {
   flex:0 0 auto
 }
-.spine-gallery__item img
+.spine-gallery__item video
 {
   position:absolute;
   top:0;
@@ -488,7 +488,7 @@ footer
   filter:brightness(.68);
   transition:filter .35s ease
 }
-.spine-gallery__item[aria-current=true] img
+.spine-gallery__item[aria-current=true] video
 {
   filter:brightness(1)
 }
@@ -511,7 +511,7 @@ footer
 }
 @media(prefers-reduced-motion:reduce)
 {
-  .spine-gallery__item img
+  .spine-gallery__item video
   {
     transition:none
   }
@@ -752,19 +752,17 @@ main section
 <!-- Sektion 4: Impressionen -->
 <section id="impressionen">
 <h2>Impressionen</h2>
-<div class="spine-gallery" data-spine-gallery data-start="4" data-open="0.48" data-open-narrow="0.68" data-narrow-below="640" data-spread="1.05" data-spread-narrow="0.55" data-spine="10" data-ease="7" data-ripple="1">
-<div class="spine-gallery__viewport" data-spine-viewport tabindex="0" role="group" aria-roledescription="Galerie" aria-label="Interaktive Bildergalerie. Mit der Maus bewegen, klicken oder mit den Pfeiltasten navigieren.">
+<div class="spine-gallery" data-spine-gallery data-start="3" data-open="0.48" data-open-narrow="0.68" data-narrow-below="640" data-spread="1.05" data-spread-narrow="0.55" data-spine="12" data-ease="7" data-ripple="1">
+<div class="spine-gallery__viewport" data-spine-viewport tabindex="0" role="group" aria-roledescription="Videogalerie" aria-label="Interaktive Videogalerie. Mit Maus bewegen, Kacheln auswählen oder mit den Pfeiltasten navigieren. Nur das ausgewählte Video wird abgespielt.">
 <ol class="spine-gallery__track" data-spine-track>
-<li class="spine-gallery__item" data-spine-item><img src="assets/1.jpg" alt="Berglandschaft" loading="eager"></li>
-<li class="spine-gallery__item" data-spine-item><img src="assets/2.jpg" alt="Flusstal" loading="lazy"></li>
-<li class="spine-gallery__item" data-spine-item><img src="assets/3.jpg" alt="Wasserfall im Wald" loading="lazy"></li>
-<li class="spine-gallery__item" data-spine-item><img src="assets/4.jpg" alt="See im Herbst" loading="lazy"></li>
-<li class="spine-gallery__item" data-spine-item><img src="assets/5.jpg" alt="Küste und Klippen" loading="lazy"></li>
-<li class="spine-gallery__item" data-spine-item><img src="assets/6.jpg" alt="Unterwasseraufnahme" loading="lazy"></li>
-<li class="spine-gallery__item" data-spine-item><img src="assets/7.jpg" alt="Kanal und Architektur" loading="lazy"></li>
-<li class="spine-gallery__item" data-spine-item><img src="assets/8.jpg" alt="Stadtsilhouette" loading="lazy"></li>
-<li class="spine-gallery__item" data-spine-item><img src="assets/9.jpg" alt="Hund" loading="lazy"></li>
-<li class="spine-gallery__item" data-spine-item><img src="assets/10.jpg" alt="Hängebrücke" loading="lazy"></li>
+<li class="spine-gallery__item" data-spine-item><video muted playsinline webkit-playsinline loop preload="none" poster="assets/1-poster.jpg" aria-label="Kung-Fu-Video 1"><source src="assets/1.mp4" type="video/mp4"></video></li>
+<li class="spine-gallery__item" data-spine-item><video muted playsinline webkit-playsinline loop preload="none" poster="assets/2-poster.jpg" aria-label="Kung-Fu-Video 2"><source src="assets/2.mp4" type="video/mp4"></video></li>
+<li class="spine-gallery__item" data-spine-item><video muted playsinline webkit-playsinline loop preload="none" poster="assets/3-poster.jpg" aria-label="Kung-Fu-Video 3"><source src="assets/3.mp4" type="video/mp4"></video></li>
+<li class="spine-gallery__item" data-spine-item><video muted playsinline webkit-playsinline loop preload="none" poster="assets/4-poster.jpg" aria-label="Kung-Fu-Video 4"><source src="assets/4.mp4" type="video/mp4"></video></li>
+<li class="spine-gallery__item" data-spine-item><video muted playsinline webkit-playsinline loop preload="none" poster="assets/5-poster.jpg" aria-label="Kung-Fu-Video 5"><source src="assets/5.mp4" type="video/mp4"></video></li>
+<li class="spine-gallery__item" data-spine-item><video muted playsinline webkit-playsinline loop preload="none" poster="assets/6-poster.jpg" aria-label="Kung-Fu-Video 6"><source src="assets/6.mp4" type="video/mp4"></video></li>
+<li class="spine-gallery__item" data-spine-item><video muted playsinline webkit-playsinline loop preload="none" poster="assets/7-poster.jpg" aria-label="Kung-Fu-Video 7"><source src="assets/7.mp4" type="video/mp4"></video></li>
+<li class="spine-gallery__item" data-spine-item><video muted playsinline webkit-playsinline loop preload="none" poster="assets/8-poster.jpg" aria-label="Kung-Fu-Video 8"><source src="assets/8.mp4" type="video/mp4"></video></li>
 </ol></div></div>
 </section>
 <!-- Sektion 5: Trainer -->
@@ -907,8 +905,21 @@ document.addEventListener('DOMContentLoaded',()=>{
     if(!viewport||!track||!count||!window.gsap)return;
     const cfg={start:Math.max(0,Math.min(count-1,Number(root.dataset.start)||0)),open:Number(root.dataset.open)||.48,openNarrow:Number(root.dataset.openNarrow)||.68,narrowBelow:Number(root.dataset.narrowBelow)||640,spread:Number(root.dataset.spread)||1.05,spreadNarrow:Number(root.dataset.spreadNarrow)||.55,minSpine:Number(root.dataset.spine)||10,ease:Number(root.dataset.ease)||7,ripple:Number(root.dataset.ripple)||1};
     const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let width=viewport.clientWidth||window.innerWidth,narrow=width<cfg.narrowBelow,target=cfg.start,current=cfg.start,held=null,active=cfg.start,velocity=0,trackX=0,dragging=false,dragStartX=0,dragStartIndex=0,ticking=false;
+    let width=viewport.clientWidth||window.innerWidth,narrow=width<cfg.narrowBelow,target=cfg.start,current=cfg.start,held=null,active=cfg.start,velocity=0,trackX=0,dragging=false,dragStartX=0,dragStartIndex=0,ticking=false,userHasSelected=false;
     const currentWidths=new Float64Array(count),targetWidths=new Float64Array(count);
+    const syncVideoPlayback=()=>{
+      items.forEach((item,i)=>{
+        const video=item.querySelector('video');
+        if(!video)return;
+        video.muted=true;
+        if(i===active&&userHasSelected){
+          if(video.paused){const playback=video.play();if(playback&&typeof playback.catch==='function')playback.catch(()=>{});}
+        }else if(!video.paused){
+          video.pause();
+          try{video.currentTime=0}catch(e){}
+        }
+      });
+    };
     const openWidth=()=>width*(narrow?cfg.openNarrow:cfg.open);
     const compute=(focus,extra=0)=>{
       const open=openWidth(),spread=Math.max(.3,(narrow?cfg.spreadNarrow:cfg.spread)+extra);
@@ -926,6 +937,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       trackX=x;track.style.transform='translate3d('+x+'px,0,0)';
       const nearest=Math.max(0,Math.min(count-1,Math.round(current)));
       if(nearest!==active){items[active].removeAttribute('aria-current');active=nearest;items[active].setAttribute('aria-current','true')}
+      syncVideoPlayback();
     };
     const tick=()=>{
       const dt=Math.min(.05,gsap.ticker.deltaRatio()/60),factor=reduced?1:1-Math.exp(-cfg.ease*dt),previous=current;
@@ -940,12 +952,12 @@ document.addEventListener('DOMContentLoaded',()=>{
     const wake=()=>{if(!ticking){ticking=true;gsap.ticker.add(tick)}};
     const setTarget=i=>{target=Math.max(0,Math.min(count-1,i));wake()};
     const indexAt=x=>{const local=x-viewport.getBoundingClientRect().left-trackX;let acc=0;for(let i=0;i<count;i++){if(local<=acc+currentWidths[i])return i;acc+=currentWidths[i]}return count-1};
-    viewport.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||held!==null)return;const rect=viewport.getBoundingClientRect();setTarget(Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width))*(count-1))});
-    viewport.addEventListener('click',e=>{if(dragging)return;const i=indexAt(e.clientX);held=held===i?null:i;if(held!==null)setTarget(i)});
+    viewport.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||held!==null)return;userHasSelected=true;const rect=viewport.getBoundingClientRect();setTarget(Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width))*(count-1))});
+    viewport.addEventListener('click',e=>{if(dragging)return;userHasSelected=true;const i=indexAt(e.clientX);held=held===i?null:i;setTarget(i)});
     viewport.addEventListener('touchstart',e=>{if(e.touches.length!==1)return;dragging=false;dragStartX=e.touches[0].clientX;dragStartIndex=target},{passive:true});
-    viewport.addEventListener('touchmove',e=>{if(e.touches.length!==1)return;const dx=e.touches[0].clientX-dragStartX;if(Math.abs(dx)>6){dragging=true;setTarget(dragStartIndex-dx/Math.max(120,width*.6)*(count-1))}},{passive:true});
+    viewport.addEventListener('touchmove',e=>{if(e.touches.length!==1)return;const dx=e.touches[0].clientX-dragStartX;if(Math.abs(dx)>6){dragging=true;userHasSelected=true;setTarget(dragStartIndex-dx/Math.max(120,width*.6)*(count-1))}},{passive:true});
     viewport.addEventListener('touchend',()=>{if(dragging){setTarget(Math.round(target));window.setTimeout(()=>{dragging=false},50)}});
-    viewport.addEventListener('keydown',e=>{let next=null;switch(e.key){case'ArrowRight':next=Math.round(target)+1;break;case'ArrowLeft':next=Math.round(target)-1;break;case'PageDown':next=Math.round(target)+5;break;case'PageUp':next=Math.round(target)-5;break;case'Home':next=0;break;case'End':next=count-1;break;case'Enter':case' ':e.preventDefault();held=held===null?Math.round(target):null;return;case'Escape':held=null;return;default:return}e.preventDefault();held=Math.max(0,Math.min(count-1,next));setTarget(held)});
+    viewport.addEventListener('keydown',e=>{let next=null;switch(e.key){case'ArrowRight':next=Math.round(target)+1;break;case'ArrowLeft':next=Math.round(target)-1;break;case'PageDown':next=Math.round(target)+5;break;case'PageUp':next=Math.round(target)-5;break;case'Home':next=0;break;case'End':next=count-1;break;case'Enter':case' ':e.preventDefault();userHasSelected=true;held=held===null?Math.round(target):null;syncVideoPlayback();return;case'Escape':held=null;userHasSelected=false;syncVideoPlayback();return;default:return}e.preventDefault();userHasSelected=true;held=Math.max(0,Math.min(count-1,next));setTarget(held)});
     const resize=()=>{width=viewport.clientWidth||window.innerWidth;narrow=width<cfg.narrowBelow;compute(current);wake()};
     window.addEventListener('resize',resize);
     root.classList.add('is-live');compute(cfg.start);for(let i=0;i<count;i++)currentWidths[i]=targetWidths[i];items[active].setAttribute('aria-current','true');layout();
@@ -988,7 +1000,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 
     // Auf schmalen Displays wird die Bildbewegung reduziert; die Rahmen bleiben unverändert.
     document.querySelectorAll('#impressionen .spine-gallery').forEach(gallery=>{
-      gallery.querySelectorAll('.spine-gallery__item img').forEach(img=>{
+      gallery.querySelectorAll('.spine-gallery__item video').forEach(img=>{
         gsap.fromTo(img,
           {yPercent:imageTravel,scale:imageScale},
           {
