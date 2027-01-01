@@ -1,0 +1,35 @@
+name: Import gallery videos
+on:
+  push:
+    paths:
+      - "gallery-import.trigger"
+permissions:
+  contents: write
+jobs:
+  import-gallery:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Download videos and create poster frames
+        run: |
+          set -euo pipefail
+          mkdir -p assets
+          curl -fL --retry 3 "https://raw.githubusercontent.com/NIKLUNA/Eschborner-Sportclub/main/VFan.mp4" -o assets/1.mp4
+          curl -fL --retry 3 "https://raw.githubusercontent.com/NIKLUNA/Eschborner-Sportclub/main/VKen.mp4" -o assets/2.mp4
+          curl -fL --retry 3 "https://raw.githubusercontent.com/NIKLUNA/Eschborner-Sportclub/main/VSword.mp4" -o assets/3.mp4
+          curl -fL --retry 3 "https://raw.githubusercontent.com/NIKLUNA/Eschborner-Sportclub/main/VKFRollSide.mp4" -o assets/4.mp4
+          curl -fL --retry 3 "https://raw.githubusercontent.com/NIKLUNA/Eschborner-Sportclub/main/VKFRollAway.mp4" -o assets/5.mp4
+          curl -fL --retry 3 "https://raw.githubusercontent.com/NIKLUNA/Eschborner-Sportclub/main/VBank2.mp4" -o assets/6.mp4
+          cp assets/3.mp4 assets/7.mp4
+          curl -fL --retry 3 "https://raw.githubusercontent.com/NIKLUNA/Eschborner-Sportclub/main/VBank.mp4" -o assets/8.mp4
+          for n in 1 2 3 4 5 6 7 8; do
+            ffmpeg -hide_banner -loglevel error -ss 0.25 -i "assets/${n}.mp4" -frames:v 1 -q:v 3 -update 1 "assets/${n}-poster.jpg"
+          done
+      - name: Commit imported media
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/1.mp4 assets/2.mp4 assets/3.mp4 assets/4.mp4 assets/5.mp4 assets/6.mp4 assets/7.mp4 assets/8.mp4 assets/1-poster.jpg assets/2-poster.jpg assets/3-poster.jpg assets/4-poster.jpg assets/5-poster.jpg assets/6-poster.jpg assets/7-poster.jpg assets/8-poster.jpg
+          git commit -m "Add eight local gallery videos and poster frames"
+          git push
