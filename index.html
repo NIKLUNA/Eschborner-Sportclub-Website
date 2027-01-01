@@ -45,7 +45,19 @@ button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);co
 ul{list-style:none;padding:0}
 li{display:flex;flex-wrap:wrap;gap:0 1rem;font-variant-numeric:tabular-nums}
 li b{font-weight:600;min-width:7.5rem}
-footer{border-top:1px solid var(--line);padding-top:2rem;padding-bottom:2rem;color:var(--soft)}
+footer{border-top:1px solid var(--line);padding-top:1.25rem;padding-bottom:1.25rem;color:var(--soft)}
+.site-footer{display:flex;align-items:center;justify-content:space-between;gap:1rem;font-size:.9rem}
+.footer-legal{display:flex;gap:1.25rem;width:auto}
+.footer-legal a{color:var(--soft);text-decoration:none}
+.footer-legal a:hover{text-decoration:underline;color:var(--accent)}
+.legal-overlay{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:1rem;background:rgba(12,18,15,.72);backdrop-filter:blur(5px)}
+.legal-overlay[hidden]{display:none}
+.legal-dialog{position:relative;width:min(100%,46rem);max-height:min(85svh,52rem);overflow:auto;padding:clamp(1.5rem,4vw,2.5rem);border:1px solid var(--line);border-radius:5px;background:var(--base);color:var(--text);box-shadow:0 1.5rem 5rem rgba(0,0,0,.28);scrollbar-gutter:stable}
+.legal-dialog h2{padding-right:2.5rem;margin-bottom:1.5rem}
+.legal-dialog h3{font-size:1.15rem;margin:1.5rem 0 .45rem}
+.legal-dialog p{margin:0 0 1rem}
+.legal-close{position:sticky;float:right;top:0;margin:-.6rem -.6rem 0 1rem;width:2.5rem;height:2.5rem;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--raised);font-size:1.5rem;line-height:1}
+@media(max-width:32rem){.site-footer{align-items:flex-start;flex-direction:column;gap:.45rem}.footer-legal{gap:1rem}}
 .impressions-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;margin-top:1.5rem}
 .impression-placeholder{aspect-ratio:4/3;min-width:0;display:grid;place-items:center;overflow:hidden;border:0;border-radius:4px;background:linear-gradient(135deg,var(--raised),var(--line));color:var(--soft)}
 .impression-placeholder span{font:500 1rem/1 var(--body);letter-spacing:.08em}
@@ -215,7 +227,72 @@ li b{min-width:7rem}
 </div>
 </section>
 </main>
-<footer class="w">© Eschborner Sportclub. Impressum und Datenschutz (in der fertigen Seite verlinkt).</footer>
+<footer class="w site-footer">
+  <span>© Eschborner Sportclub</span>
+  <nav class="footer-legal" aria-label="Rechtliche Informationen">
+    <a href="#impressum" data-legal-open="impressum">Impressum</a>
+    <a href="#datenschutz" data-legal-open="datenschutz">Datenschutz</a>
+  </nav>
+</footer>
+<div class="legal-overlay" id="legal-overlay" hidden>
+  <section class="legal-dialog" role="dialog" aria-modal="true" aria-labelledby="legal-title" tabindex="-1">
+    <button class="legal-close" type="button" aria-label="Fenster schließen" data-legal-close>×</button>
+    <div id="legal-content"></div>
+  </section>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  const overlay=document.getElementById('legal-overlay');
+  const dialog=overlay?.querySelector('.legal-dialog');
+  const content=document.getElementById('legal-content');
+  if(!overlay||!dialog||!content)return;
+  const legal={
+    impressum:`<h2 id="legal-title">Impressum</h2>
+      <p><strong>Kerstin Laux, Eschborner Sportclub</strong></p>
+      <p><strong>Inhaberin der Sportschule:</strong><br>Kerstin Laux</p>
+      <p>Götzenstr. 57<br>65760 Eschborn</p>
+      <p><strong>Kontakt:</strong><br>Telefon: +49 (0) 163 86 89 569<br>E-Mail: <a href="mailto:info@eschborner-sportclub.de">info@eschborner-sportclub.de</a></p>
+      <p><strong>Umsatzsteuer-Identifikationsnummer:</strong><br>DE305002689</p>
+      <p><strong>Verantwortlich für den Inhalt:</strong><br>Kerstin Laux</p>
+      <h3>Haftung für Inhalte</h3>
+      <p>Die Inhalte unserer Seiten wurden mit größter Sorgfalt erstellt. Wir übernehmen jedoch keine Gewähr für ihre Richtigkeit, Vollständigkeit oder Aktualität. Als Diensteanbieter sind wir nicht verpflichtet, übermittelte oder gespeicherte fremde Informationen zu überwachen. Eine Haftung für diese Inhalte ist erst ab dem Zeitpunkt der Kenntnis einer Rechtsverletzung möglich. Bei Bekanntwerden entfernen wir diese Inhalte sofort.</p>
+      <h3>Urheberrecht</h3>
+      <p>Die durch die Seitenbetreiber erstellten Inhalte unterliegen dem deutschen Urheberrecht. Jede Vervielfältigung, Bearbeitung oder Verbreitung bedarf unserer schriftlichen Zustimmung. Soweit Inhalte von Dritten stammen, werden die Urheberrechte beachtet. Sollten Sie eine Urheberrechtsverletzung feststellen, bitten wir um einen Hinweis. Wir werden die entsprechenden Inhalte umgehend entfernen.</p>`,
+    datenschutz:`<h2 id="legal-title">Datenschutzerklärung</h2>
+      <h3>Verantwortliche im Sinne der DSGVO</h3>
+      <p>Kerstin Laux<br>Götzenstr. 57<br>65760 Eschborn<br>E-Mail: <a href="mailto:info@eschborner-sportclub.de">info@eschborner-sportclub.de</a></p>
+      <h3>Datenverarbeitung auf dieser Website</h3>
+      <p><strong>Hosting über GitHub Pages</strong><br>Unsere Website wird bei dem externen Dienstleister GitHub Inc., USA (GitHub Pages) gehostet. Wenn Sie unsere Website aufrufen, erfasst GitHub automatisch Informationen in sogenannten Server-Logfiles, die Ihr Browser übermittelt. Dazu gehören Ihre IP-Adresse, Datum und Uhrzeit des Zugriffs, der verwendete Browser samt Version, das Betriebssystem sowie die Referrer-URL (die zuvor besuchte Seite). Die Verarbeitung dieser Daten ist erforderlich, um die Website technisch auszuliefern, deren Stabilität zu gewährleisten und die IT-Sicherheit sicherzustellen. Rechtsgrundlage hierfür ist Art. 6 Abs. 1 lit. f DSGVO. Die Datenübermittlung in die USA wird auf das EU-US Data Privacy Framework gestützt.</p>
+      <h3>Keine Nutzung von Cookies und Tracking</h3>
+      <p>Auf dieser Website werden weder Cookies gesetzt noch sonstige Tracking-Technologien eingesetzt. Wir erfassen und werten kein Nutzerverhalten aus.</p>
+      <h3>Ihre Rechte</h3>
+      <p>Sie haben jederzeit das Recht auf Auskunft über Ihre verarbeiteten Daten sowie auf Berichtigung oder Löschung. Bei Fragen wenden Sie sich an <a href="mailto:info@eschborner-sportclub.de">info@eschborner-sportclub.de</a>. Zudem steht Ihnen ein Beschwerderecht bei der zuständigen Datenschutzbehörde zu.</p>`
+  };
+  let previousFocus=null;
+  function openLegal(type){
+    if(!legal[type])return;
+    previousFocus=document.activeElement;
+    content.innerHTML=legal[type];
+    overlay.hidden=false;
+    document.body.style.overflow='hidden';
+    dialog.focus();
+  }
+  function closeLegal(){
+    overlay.hidden=true;
+    document.body.style.overflow='';
+    previousFocus?.focus();
+  }
+  document.querySelectorAll('[data-legal-open]').forEach(link=>link.addEventListener('click',event=>{
+    event.preventDefault();
+    openLegal(link.dataset.legalOpen);
+  }));
+  overlay.querySelector('[data-legal-close]').addEventListener('click',closeLegal);
+  overlay.addEventListener('click',event=>{if(event.target===overlay)closeLegal()});
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&!overlay.hidden)closeLegal();
+  });
+});
+</script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/ScrollTrigger.min.js" defer></script>
 <script>
