@@ -1317,19 +1317,23 @@ document.addEventListener('DOMContentLoaded',()=>{
   }
 
   gsap.registerPlugin(ScrollTrigger);
-  let targetTime=0,currentTime=0,frame=0,initialized=false;
+  let targetTime=0,currentTime=0,frame=0,initialized=false,lastSeek=0;
   const smooth=.08;
+  const seekInterval=50;
 
   const render=()=>{
     frame=0;
     currentTime+=(targetTime-currentTime)*smooth;
-    if(Math.abs(targetTime-currentTime)<.025)currentTime=targetTime;
-    if(video.readyState>=2&&Math.abs(video.currentTime-currentTime)>.035){
+    const settled=Math.abs(targetTime-currentTime)<.025;
+    if(settled)currentTime=targetTime;
+    const now=performance.now();
+    if(video.readyState>=2&&!video.seeking&&(settled||now-lastSeek>=seekInterval)&&Math.abs(video.currentTime-currentTime)>.035){
       try{
         video.currentTime=Math.max(0,Math.min(video.duration,currentTime));
+        lastSeek=now;
       }catch(error){}
     }
-    if(Math.abs(targetTime-currentTime)>.025)frame=requestAnimationFrame(render);
+    if(!settled)frame=requestAnimationFrame(render);
   };
 
   const setup=()=>{
