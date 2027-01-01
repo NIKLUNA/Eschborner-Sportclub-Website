@@ -952,7 +952,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       });
     };
     const openWidth=()=>width*(narrow?cfg.openNarrow:cfg.open);
-    const ratios=items.map(item=>Number(item.dataset.ratio)||1);
+    const ratios=items.map(item=>{const [w,h]=item.dataset.ratio.split('/').map(Number);return h>0?w/h:1});
     const compute=()=>{
       const height=viewport.clientHeight||Math.max(1,window.innerHeight*.55);
       for(let i=0;i<count;i++)targetWidths[i]=height*ratios[i];
