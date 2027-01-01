@@ -96,6 +96,40 @@ li{gap:0 .6rem}
 li b{min-width:7rem}
 }
 </style>
+
+<script id="scroll-position-restoration">
+(() => {
+  if (!('scrollRestoration' in history)) return;
+  history.scrollRestoration = 'manual';
+  const key = 'esc-scroll:' + location.pathname + location.search;
+  let saved = null;
+  try {
+    const value = sessionStorage.getItem(key);
+    if (value !== null && Number.isFinite(Number(value))) saved = Number(value);
+  } catch (error) {}
+
+  const save = () => {
+    try { sessionStorage.setItem(key, String(window.scrollY)); } catch (error) {}
+  };
+  window.addEventListener('pagehide', save);
+
+  const restore = () => {
+    if (saved === null || saved <= 0) return;
+    let attempts = 0;
+    const apply = () => {
+      window.scrollTo({ top: saved, left: 0, behavior: 'instant' });
+      attempts++;
+      if (attempts < 3) requestAnimationFrame(apply);
+    };
+    requestAnimationFrame(() => requestAnimationFrame(apply));
+  };
+  window.addEventListener('load', restore, { once: true });
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) restore();
+  });
+})();
+</script>
+
 </head>
 <body>
 
