@@ -1127,8 +1127,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     item.classList.add('gsap-content');
     gsap.from(item,{y:28,opacity:0,duration:.85,ease:'power2.out',delay:(index%2)*.06,scrollTrigger:{trigger:item,start:'top 91%',toggleActions:'restart none restart none'}});
   });
-  ScrollTrigger.refresh();
-  requestAnimationFrame(()=>ScrollTrigger.refresh());
+
 });
 </script>
 <script>
