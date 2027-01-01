@@ -1153,6 +1153,16 @@ let sectionAnimating=false;
 function getSectionPositions(){
   return scrollSections.map(section=>section.getBoundingClientRect().top+window.scrollY);
 }
+let sectionPositions=getSectionPositions();
+function refreshSectionPositions(){
+  sectionPositions=getSectionPositions();
+}
+window.addEventListener('resize',refreshSectionPositions,{passive:true});
+window.addEventListener('load',refreshSectionPositions,{once:true});
+if('ResizeObserver' in window){
+  const sectionResizeObserver=new ResizeObserver(refreshSectionPositions);
+  scrollSections.forEach(section=>sectionResizeObserver.observe(section));
+}
 function getCurrentSectionIndex(positions,y){
   let current=0;
   for(let i=1;i<positions.length;i++){
@@ -1162,7 +1172,7 @@ function getCurrentSectionIndex(positions,y){
   return current;
 }
 function isInSnapZone(direction,y=window.scrollY){
-  const positions=getSectionPositions();
+  const positions=sectionPositions;
   const current=getCurrentSectionIndex(positions,y);
   const next=current+direction;
   if(next<0||next>=positions.length)return false;
@@ -1172,7 +1182,7 @@ function isInSnapZone(direction,y=window.scrollY){
 }
 function animateToSection(direction,duration,triggerY=window.scrollY){
   if(sectionAnimating||!isInSnapZone(direction,triggerY))return false;
-  const positions=getSectionPositions();
+  const positions=sectionPositions;
   const current=getCurrentSectionIndex(positions,triggerY);
   const next=current+direction;
   if(next<0||next>=scrollSections.length)return false;
