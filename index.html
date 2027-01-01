@@ -488,7 +488,7 @@ footer
   width:100%;
   height:100%;
   max-width:none;
-  object-fit:cover;
+  object-fit:contain;
   object-position:center;
   transform:none;
   pointer-events:none;
@@ -951,11 +951,30 @@ document.addEventListener('DOMContentLoaded',()=>{
       });
     };
     const openWidth=()=>width*(narrow?cfg.openNarrow:cfg.open);
-    const ratios=items.map(item=>{const [w,h]=item.dataset.ratio.split('/').map(Number);return h>0?w/h:1});
+    const ratios=items.map(item=>{
+      const video=item.querySelector('video');
+      const [w,h]=(item.dataset.ratio||'1/1').split('/').map(Number);
+      return video&&video.videoWidth>0&&video.videoHeight>0?video.videoWidth/video.videoHeight:(h>0?w/h:1);
+    });
     const compute=()=>{
       const height=viewport.clientHeight||Math.max(1,window.innerHeight*.55);
       for(let i=0;i<count;i++)targetWidths[i]=height*ratios[i];
     };
+    items.forEach((item,index)=>{
+      const video=item.querySelector('video');
+      if(!video)return;
+      video.preload='metadata';
+      const updateRatio=()=>{
+        if(video.videoWidth>0&&video.videoHeight>0){
+          ratios[index]=video.videoWidth/video.videoHeight;
+          compute();
+          wake();
+        }
+      };
+      video.addEventListener('loadedmetadata',updateRatio,{once:true});
+      if(video.readyState>=1)updateRatio();
+      else video.load();
+    });
     const layout=()=>{
       let total=0,center=0;
       for(let i=0;i<count;i++){const w=currentWidths[i];items[i].style.width=w+'px';if(i<current)center+=w;else if(Math.floor(current)===i)center+=w*(current-i);total+=w}
