@@ -498,8 +498,26 @@ footer
   transform:none;
   pointer-events:none;
   display:block;
+  z-index:1;
   filter:brightness(.68);
   transition:filter .35s ease
+}
+.spine-gallery__item::before
+{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:2;
+  background-image:var(--poster-image);
+  background-size:cover;
+  background-position:center;
+  opacity:1;
+  pointer-events:none;
+  transition:opacity .28s ease
+}
+.spine-gallery__item.is-frame-ready::before
+{
+  opacity:0
 }
 .spine-gallery__item[aria-current=true] video
 {
@@ -962,6 +980,15 @@ document.addEventListener('DOMContentLoaded',()=>{
     let width=viewport.clientWidth||window.innerWidth,narrow=width<cfg.narrowBelow,target=cfg.start,current=cfg.start,held=null,active=cfg.start,velocity=0,trackX=0,dragging=false,dragStartX=0,dragStartIndex=0,ticking=false;
     const currentWidths=new Float64Array(count),targetWidths=new Float64Array(count);
     const weights=new Float64Array(count);
+    items.forEach(item=>{
+      const video=item.querySelector('video');
+      if(!video||video.dataset.posterLayerReady==='true')return;
+      video.dataset.posterLayerReady='true';
+      if(video.poster)item.style.setProperty('--poster-image','url("'+video.poster+'")');
+      const revealFrame=()=>item.classList.add('is-frame-ready');
+      video.addEventListener('loadeddata',revealFrame,{once:true});
+      video.addEventListener('playing',revealFrame,{once:true});
+    });
     const activateVideo=i=>{
       items.forEach((item,index)=>{
         const video=item.querySelector('video');
