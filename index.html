@@ -488,7 +488,7 @@ footer
   width:100%;
   height:100%;
   max-width:none;
-  object-fit:contain;
+  object-fit:cover;
   object-position:center;
   transform:none;
   pointer-events:none;
@@ -952,35 +952,33 @@ document.addEventListener('DOMContentLoaded',()=>{
       });
     };
     const openWidth=()=>width*(narrow?cfg.openNarrow:cfg.open);
-    const ratios=items.map(item=>{
-      const [w,h]=(item.dataset.ratio||'1/1').split('/').map(Number);
-      return w>0&&h>0?w/h:1;
-    });
-    const updateVideoRatio=(item,index)=>{
-      const video=item.querySelector('video');
-      if(!video||video.videoWidth<=0||video.videoHeight<=0)return;
-      const ratio=video.videoWidth/video.videoHeight;
-      ratios[index]=ratio;
-      item.dataset.ratio=video.videoWidth+'/'+video.videoHeight;
-      item.style.aspectRatio=ratio;
-      const height=viewport.clientHeight||Math.max(1,window.innerHeight*.55);
-      const exactWidth=height*ratio;
-      targetWidths[index]=exactWidth;
-      currentWidths[index]=exactWidth;
-      item.style.width=exactWidth+'px';
-      layout();
-      wake();
-    };
-    items.forEach((item,index)=>{
-      const video=item.querySelector('video');
-      if(!video)return;
-      video.preload='auto';
-      video.addEventListener('loadedmetadata',()=>updateVideoRatio(item,index));
-      if(video.readyState>=1)updateVideoRatio(item,index);
-    });
-    const compute=()=>{
-      const height=viewport.clientHeight||Math.max(1,window.innerHeight*.55);
-      for(let i=0;i<count;i++)targetWidths[i]=height*ratios[i];
+    const compute=(focus,extra=0)=>{
+      const open=openWidth();
+      const spread=Math.max(.3,(narrow?cfg.spreadNarrow:cfg.spread)+extra);
+      root.style.setProperty('--spine-panel',open+'px');
+      const weights=new Float64Array(count);
+      let sum=0;
+      for(let i=0;i<count;i++){
+        const d=i-focus;
+        weights[i]=Math.exp(-(d*d)/(2*spread*spread));
+        sum+=weights[i];
+      }
+      const minTotal=count*cfg.minSpine;
+      const available=Math.max(width,minTotal);
+      const distributable=Math.max(0,available-minTotal);
+      for(let i=0;i<count;i++)targetWidths[i]=cfg.minSpine+weights[i]/sum*distributable;
+      if(available===width&&count>1){
+        const peak=weights[Math.round(Math.max(0,Math.min(count-1,focus)))];
+        if(peak>0){
+          let scaled=0;
+          for(let i=0;i<count;i++){
+            targetWidths[i]=Math.max(cfg.minSpine,weights[i]/peak*open);
+            scaled+=targetWidths[i];
+          }
+          const factor=width/scaled;
+          for(let i=0;i<count;i++)targetWidths[i]*=factor;
+        }
+      }
     };
     const layout=()=>{
       let total=0,center=0;
