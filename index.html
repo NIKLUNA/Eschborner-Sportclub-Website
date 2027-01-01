@@ -99,7 +99,7 @@ li b{min-width:7rem}
 </head>
 <body>
 
-<video id="scroll-video" src="assets/dojo.mp4" muted playsinline preload="auto" aria-hidden="true"></video>
+<video id="scroll-video" src="assets/dojo.mp4" poster="assets/dojo.jpg" muted playsinline webkit-playsinline preload="auto" aria-hidden="true"></video>
 <header class="w">
 <nav><a href="#hero">Home</a><a href="#kontakt">Kontakt</a></nav>
 </header>
@@ -413,23 +413,42 @@ document.querySelectorAll('.day').forEach(d=>d.hidden=!d.querySelector('li:not([
 <script id="scroll-video-scrub">
 document.addEventListener('DOMContentLoaded',()=>{
   const video=document.querySelector('#scroll-video');
-  if(!video||!window.gsap||!window.ScrollTrigger||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  if(!video)return;
+
+  const showFallback=()=>{
+    video.pause();
+    video.style.backgroundImage="url('assets/dojo.jpg')";
+    video.style.backgroundSize='cover';
+    video.style.backgroundPosition='center';
+  };
+  video.addEventListener('error',showFallback);
+
+  if(!window.gsap||!window.ScrollTrigger||window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    showFallback();
+    return;
+  }
+
   gsap.registerPlugin(ScrollTrigger);
-  let targetTime=0,currentTime=0,frame=0;
+  let targetTime=0,currentTime=0,frame=0,initialized=false;
   const smooth=.08;
+
   const render=()=>{
     currentTime+=(targetTime-currentTime)*smooth;
     if(Math.abs(targetTime-currentTime)<.025)currentTime=targetTime;
     if(video.readyState>=2&&Math.abs(video.currentTime-currentTime)>.035){
-      video.currentTime=Math.max(0,Math.min(video.duration||0,currentTime));
+      try{
+        video.currentTime=Math.max(0,Math.min(video.duration,currentTime));
+      }catch(error){}
     }
     frame=requestAnimationFrame(render);
   };
+
   const setup=()=>{
-    if(!Number.isFinite(video.duration)||video.duration<=0)return;
+    if(initialized||!Number.isFinite(video.duration)||video.duration<=0||video.readyState<2)return;
+    initialized=true;
     targetTime=0;
     currentTime=0;
-    video.currentTime=0;
+    try{video.currentTime=0}catch(error){}
     ScrollTrigger.create({
       trigger:'main',
       start:'top top',
@@ -440,8 +459,27 @@ document.addEventListener('DOMContentLoaded',()=>{
     if(!frame)frame=requestAnimationFrame(render);
     ScrollTrigger.refresh();
   };
-  if(video.readyState>=1)setup();
-  else video.addEventListener('loadedmetadata',setup,{once:true});
+
+  const unlockAndSetup=()=>{
+    if(initialized)return;
+    const playAttempt=video.play();
+    if(playAttempt&&typeof playAttempt.then==='function'){
+      playAttempt.then(()=>{
+        video.pause();
+        try{video.currentTime=0}catch(error){}
+        if(video.readyState>=2)setup();
+        else video.addEventListener('canplay',setup,{once:true});
+      }).catch(showFallback);
+    }else{
+      video.addEventListener('canplay',setup,{once:true});
+    }
+  };
+
+  if(video.readyState>=2)unlockAndSetup();
+  else{
+    video.addEventListener('canplay',unlockAndSetup,{once:true});
+    video.load();
+  }
 });
 </script>
 </body>
