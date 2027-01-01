@@ -1157,7 +1157,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       scrollTrigger:{
         trigger:'#zeiten',
         start:'top 85%',
-        toggleActions:'restart reverse restart reverse'
+        toggleActions:'restart none restart none'
       }
     }
   );
@@ -1178,13 +1178,6 @@ document.addEventListener('DOMContentLoaded',()=>{
       }
     );
 
-    ScrollTrigger.create({
-      trigger:target,
-      start:'bottom bottom',
-      end:'top top',
-      onLeave:()=>gsap.set(target,{opacity:0}),
-      onLeaveBack:()=>gsap.set(target,{opacity:0})
-    });
   }
 
   addScrollFade('#impressionen .spine-gallery');
