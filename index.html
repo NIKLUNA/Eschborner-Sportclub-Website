@@ -1082,7 +1082,12 @@ function getSectionPositions(){
   return scrollSections.map(section=>section.getBoundingClientRect().top+window.scrollY);
 }
 function getCurrentSectionIndex(positions,y){
-  return positions.reduce((best,pos,index)=>Math.abs(pos-y)<Math.abs(positions[best]-y)?index:best,0);
+  let current=0;
+  for(let i=1;i<positions.length;i++){
+    if(positions[i]>y)break;
+    current=i;
+  }
+  return current;
 }
 function isInSnapZone(direction,y=window.scrollY){
   const positions=getSectionPositions();
