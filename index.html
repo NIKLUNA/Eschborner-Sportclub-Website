@@ -918,6 +918,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let width=viewport.clientWidth||window.innerWidth,narrow=width<cfg.narrowBelow,target=cfg.start,current=cfg.start,held=null,active=cfg.start,velocity=0,trackX=0,dragging=false,dragStartX=0,dragStartIndex=0,ticking=false,selectedVideoIndex=-1;
     const currentWidths=new Float64Array(count),targetWidths=new Float64Array(count);
+    const weights=new Float64Array(count);
     const activateVideo=i=>{
       selectedVideoIndex=Math.max(0,Math.min(count-1,i));
       items.forEach((item,index)=>{
@@ -956,7 +957,6 @@ document.addEventListener('DOMContentLoaded',()=>{
       const open=openWidth();
       const spread=Math.max(.3,(narrow?cfg.spreadNarrow:cfg.spread)+extra);
       root.style.setProperty('--spine-panel',open+'px');
-      const weights=new Float64Array(count);
       let sum=0;
       for(let i=0;i<count;i++){
         const d=i-focus;
