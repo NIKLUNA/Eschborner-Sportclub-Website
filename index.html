@@ -464,6 +464,7 @@ footer
   display:flex;
   flex-direction:row;
   align-items:stretch;
+  gap:2px;
   height:100%;
   width:100%;
   padding:0;
@@ -480,7 +481,7 @@ footer
   margin:0;
   padding:0;
   overflow:hidden;
-  background:var(--raised);
+  background:transparent;
   border:0;
   will-change:width
 }
@@ -984,6 +985,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     const cfg={start:Math.max(0,Math.min(count-1,Number(root.dataset.start)||0)),open:Number(root.dataset.open)||.48,openNarrow:Number(root.dataset.openNarrow)||.68,narrowBelow:Number(root.dataset.narrowBelow)||640,spread:Number(root.dataset.spread)||1.05,spreadNarrow:Number(root.dataset.spreadNarrow)||.55,minSpine:Number(root.dataset.spine)||10,ease:Number(root.dataset.ease)||7,ripple:Number(root.dataset.ripple)||1};
     const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let width=viewport.clientWidth||window.innerWidth,narrow=width<cfg.narrowBelow,target=cfg.start,current=cfg.start,held=null,active=-1,focusTimer=null,velocity=0,dragging=false,dragStartX=0,dragStartIndex=0,ticking=false;
+    const gap=2;
     const currentWidths=new Float64Array(count),targetWidths=new Float64Array(count);
     const activateVideo=index=>{
       const item=items[index];
@@ -1024,7 +1026,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     const compute=(focus,extra=0)=>{
       const spine=cfg.minSpine;
       root.style.setProperty('--spine-panel',spine+'px');
-      const available=Math.max(width,count*spine);
+      const available=Math.max(width-(count-1)*gap,count*spine);
       const focused=Math.max(0,Math.min(count-1,Math.round(focus)));
       const hasLeft=focused>0,hasRight=focused<count-1;
       const neighborCount=(hasLeft?1:0)+(hasRight?1:0);
@@ -1037,7 +1039,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     };
     const layout=()=>{
       let total=0,center=0;
-      for(let i=0;i<count;i++){const w=currentWidths[i];items[i].style.width=w+'px';if(i<current)center+=w;else if(Math.floor(current)===i)center+=w*(current-i);total+=w}
+      for(let i=0;i<count;i++){const w=currentWidths[i];items[i].style.width=w+'px';if(i<current)center+=w+gap;else if(Math.floor(current)===i)center+=(w+gap)*(current-i);total+=w+(i<count-1?gap:0)}
       let x=0;if(total>width+.5)x=Math.max(width-total,Math.min(0,width/2-center));
       track.style.transform='translate3d('+x+'px,0,0)';
     };
@@ -1058,7 +1060,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       if(nextActive!==active)activateVideo(nextActive);
       wake();
     };
-    const indexAt=x=>{const local=x-viewport.getBoundingClientRect().left;let acc=0;for(let i=0;i<count;i++){if(local<=acc+currentWidths[i])return i;acc+=currentWidths[i]}return count-1};
+    const indexAt=x=>{const local=x-viewport.getBoundingClientRect().left;let acc=0;for(let i=0;i<count;i++){if(local<=acc+currentWidths[i])return i;acc+=currentWidths[i]+gap}return count-1};
     viewport.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||held!==null)return;const rect=viewport.getBoundingClientRect();setTarget(Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width))*(count-1))});
     viewport.addEventListener('click',e=>{if(dragging)return;const i=indexAt(e.clientX);held=held===i?null:i;if(held!==null)setTarget(i)});
     viewport.addEventListener('touchstart',e=>{if(e.touches.length!==1)return;dragging=false;dragStartX=e.touches[0].clientX;dragStartIndex=target},{passive:true});
