@@ -994,7 +994,9 @@ document.addEventListener('DOMContentLoaded',()=>{
     const weights=new Float64Array(count);
     items.forEach(item=>{
       const video=item.querySelector('video');
-      if(!video||video.dataset.posterLayerReady==='true')return;
+      if(!video)return;
+      video.loop=true;
+      if(video.dataset.posterLayerReady==='true')return;
       video.dataset.posterLayerReady='true';
       if(video.poster)item.style.setProperty('--poster-image','url("'+video.poster+'")');
       const revealFrame=()=>item.classList.add('is-frame-ready');
