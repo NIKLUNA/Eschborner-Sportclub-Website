@@ -1018,13 +1018,12 @@ document.addEventListener('DOMContentLoaded',()=>{
     });
     const openWidth=()=>width*(narrow?cfg.openNarrow:cfg.open);
     const compute=(focus,extra=0)=>{
-      const open=openWidth(),spread=Math.max(.3,(narrow?cfg.spreadNarrow:cfg.spread)+extra);
-      root.style.setProperty('--spine-panel',open+'px');
-      const weights=new Float64Array(count);let sum=0;
-      for(let i=0;i<count;i++){const d=i-focus;weights[i]=Math.exp(-(d*d)/(2*spread*spread));sum+=weights[i]}
-      const minTotal=count*cfg.minSpine,available=Math.max(width,minTotal),distributable=Math.max(0,available-minTotal);
-      for(let i=0;i<count;i++)targetWidths[i]=cfg.minSpine+weights[i]/sum*distributable;
-      if(available===width&&count>1){const peak=weights[Math.round(Math.max(0,Math.min(count-1,focus)))];if(peak>0){let scaled=0;for(let i=0;i<count;i++){targetWidths[i]=Math.max(cfg.minSpine,weights[i]/peak*open);scaled+=targetWidths[i]}const factor=width/scaled;for(let i=0;i<count;i++)targetWidths[i]*=factor}}
+      const spine=cfg.minSpine;
+      root.style.setProperty('--spine-panel',spine+'px');
+      const available=Math.max(width,count*spine);
+      const focused=Math.max(0,Math.min(count-1,Math.round(focus)));
+      for(let i=0;i<count;i++)targetWidths[i]=spine;
+      targetWidths[focused]=available-(count-1)*spine;
     };
     const layout=()=>{
       let total=0,center=0;
