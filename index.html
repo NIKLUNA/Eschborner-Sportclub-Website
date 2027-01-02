@@ -983,7 +983,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     if(!viewport||!track||!count||!window.gsap)return;
     const cfg={start:Math.max(0,Math.min(count-1,Number(root.dataset.start)||0)),open:Number(root.dataset.open)||.48,openNarrow:Number(root.dataset.openNarrow)||.68,narrowBelow:Number(root.dataset.narrowBelow)||640,spread:Number(root.dataset.spread)||1.05,spreadNarrow:Number(root.dataset.spreadNarrow)||.55,minSpine:Number(root.dataset.spine)||10,ease:Number(root.dataset.ease)||7,ripple:Number(root.dataset.ripple)||1};
     const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let width=viewport.clientWidth||window.innerWidth,narrow=width<cfg.narrowBelow,target=cfg.start,current=cfg.start,held=null,active=-1,velocity=0,dragging=false,dragStartX=0,dragStartIndex=0,ticking=false;
+    let width=viewport.clientWidth||window.innerWidth,narrow=width<cfg.narrowBelow,target=cfg.start,current=cfg.start,held=null,active=-1,focusTimer=null,velocity=0,dragging=false,dragStartX=0,dragStartIndex=0,ticking=false;
     const currentWidths=new Float64Array(count),targetWidths=new Float64Array(count);
     const activateVideo=index=>{
       const item=items[index];
@@ -994,6 +994,7 @@ document.addEventListener('DOMContentLoaded',()=>{
         items[active].removeAttribute('aria-current');
         if(previous)previous.loop=false;
       }
+      if(focusTimer!==null)window.clearTimeout(focusTimer);
       active=index;
       item.setAttribute('aria-current','true');
       video.muted=true;
@@ -1003,6 +1004,11 @@ document.addEventListener('DOMContentLoaded',()=>{
         const playback=video.play();
         if(playback&&typeof playback.catch==='function')playback.catch(()=>{video.dataset.playRequested='';});
       }
+      focusTimer=window.setTimeout(()=>{
+        if(active!==index)return;
+        held=null;
+        setTarget((index+1)%count);
+      },10000);
     };
     items.forEach((item,index)=>{
       const video=item.querySelector('video');
@@ -1011,18 +1017,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       video.addEventListener('loadeddata',()=>item.classList.add('is-frame-ready'),{once:true});
       video.addEventListener('playing',()=>item.classList.add('is-frame-ready'),{once:true});
       video.addEventListener('error',()=>item.classList.remove('is-frame-ready'));
-      video.loop=true;
-      video.addEventListener('timeupdate',()=>{
-        if(video.currentTime<0.5)video.dataset.advancePending='';
-        if(index!==active||video.dataset.advancePending==='true'||!Number.isFinite(video.duration)||video.duration<=0)return;
-        if(video.currentTime>=video.duration-0.4){
-          video.dataset.advancePending='true';
-          const next=(index+1)%count;
-          held=null;
-          setTarget(next);
-          activateVideo(next);
-        }
-      });
+      video.loop=false;
     });
     const openWidth=()=>width*(narrow?cfg.openNarrow:cfg.open);
     const compute=(focus,extra=0)=>{
