@@ -541,6 +541,62 @@ footer
     max-height:none
   }
 }
+@media(max-width:600px)
+{
+  .spine-gallery.is-iphone-loop
+  {
+    position:relative
+  }
+  .spine-gallery.is-iphone-loop .spine-gallery__viewport
+  {
+    position:relative;
+    overflow:hidden
+  }
+  .spine-gallery.is-iphone-loop .spine-gallery__track
+  {
+    position:relative;
+    display:block;
+    width:100%;
+    height:100%;
+    transform:none!important
+  }
+  .spine-gallery.is-iphone-loop .spine-gallery__item
+  {
+    position:absolute;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:100%!important;
+    height:100%;
+    opacity:0;
+    visibility:hidden;
+    pointer-events:none;
+    transition:opacity .45s ease,visibility .45s ease
+  }
+  .spine-gallery.is-iphone-loop .spine-gallery__item.is-iphone-active
+  {
+    opacity:1;
+    visibility:visible
+  }
+  .spine-gallery.is-iphone-loop .spine-gallery__item video
+  {
+    position:absolute;
+    top:50%;
+    left:50%;
+    width:auto;
+    height:100%;
+    max-width:none;
+    object-fit:contain;
+    transform:translate(-50%,-50%);
+    filter:none
+  }
+  .spine-gallery.is-iphone-loop .spine-gallery__item::before
+  {
+    background-size:contain;
+    background-position:center
+  }
+}
 @media(prefers-reduced-motion:reduce)
 {
   .spine-gallery__item video
@@ -982,6 +1038,59 @@ document.addEventListener('DOMContentLoaded',()=>{
     const items=Array.from(root.querySelectorAll('[data-spine-item]'));
     const count=items.length;
     if(!viewport||!track||!count||!window.gsap)return;
+    const isIPhone=/iPhone|iPod/i.test(navigator.userAgent);
+    if(isIPhone){
+      root.classList.add('is-iphone-loop');
+      const videos=items.map(item=>item.querySelector('video'));
+      let active=2;
+      let timer=null;
+      let generation=0;
+      const showVideo=index=>{
+        generation++;
+        const run=generation;
+        if(timer!==null)window.clearTimeout(timer);
+        timer=null;
+        videos.forEach((video,i)=>{
+          items[i].classList.toggle('is-iphone-active',i===index);
+          if(i!==index){
+            video.pause();
+            video.loop=false;
+            video.preload='none';
+          }
+        });
+        active=index;
+        const video=videos[index];
+        video.muted=true;
+        video.defaultMuted=true;
+        video.playsInline=true;
+        video.setAttribute('playsinline','');
+        video.setAttribute('webkit-playsinline','');
+        video.loop=false;
+        video.preload='auto';
+        try{video.currentTime=0}catch(error){}
+        const scheduleNext=()=>{
+          if(run!==generation)return;
+          if(timer!==null)window.clearTimeout(timer);
+          timer=window.setTimeout(()=>showVideo((active+1)%count),6000);
+        };
+        const playback=video.play();
+        if(playback&&typeof playback.then==='function'){
+          playback.then(scheduleNext).catch(()=>{
+            if(run===generation)scheduleNext();
+          });
+        }else{
+          scheduleNext();
+        }
+      };
+      videos.forEach((video,index)=>{
+        if(video.poster)items[index].style.setProperty('--poster-image','url("'+video.poster+'")');
+        video.addEventListener('playing',()=>items[index].classList.add('is-frame-ready'),{once:true});
+        video.addEventListener('loadeddata',()=>items[index].classList.add('is-frame-ready'),{once:true});
+        video.addEventListener('error',()=>items[index].classList.remove('is-frame-ready'));
+      });
+      showVideo(active);
+      return;
+    }
     const cfg={start:Math.max(0,Math.min(count-1,Number(root.dataset.start)||0)),open:Number(root.dataset.open)||.48,openNarrow:Number(root.dataset.openNarrow)||.68,narrowBelow:Number(root.dataset.narrowBelow)||640,spread:Number(root.dataset.spread)||1.05,spreadNarrow:Number(root.dataset.spreadNarrow)||.55,minSpine:Number(root.dataset.spine)||10,ease:Number(root.dataset.ease)||7,ripple:Number(root.dataset.ripple)||1};
     const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let width=viewport.clientWidth||window.innerWidth,narrow=width<cfg.narrowBelow,target=cfg.start,current=cfg.start,held=null,active=-1,focusTimer=null,velocity=0,dragging=false,dragStartX=0,dragStartIndex=0,ticking=false;
