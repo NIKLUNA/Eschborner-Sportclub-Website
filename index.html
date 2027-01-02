@@ -999,11 +999,11 @@ document.addEventListener('DOMContentLoaded',()=>{
       item.setAttribute('aria-current','true');
       video.muted=true;
       video.loop=true;
-      if(video.paused&&video.dataset.playRequested!=='true'){
-        video.dataset.playRequested='true';
-        const playback=video.play();
-        if(playback&&typeof playback.catch==='function')playback.catch(()=>{video.dataset.playRequested='';});
-      }
+      video.pause();
+      try{video.currentTime=0}catch(error){}
+      video.dataset.playRequested='true';
+      const playback=video.play();
+      if(playback&&typeof playback.catch==='function')playback.catch(()=>{video.dataset.playRequested='';});
       focusTimer=window.setTimeout(()=>{
         if(active!==index)return;
         held=null;
