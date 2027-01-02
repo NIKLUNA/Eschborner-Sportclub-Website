@@ -1044,8 +1044,6 @@ document.addEventListener('DOMContentLoaded',()=>{
       for(let i=0;i<count;i++){const w=currentWidths[i];items[i].style.width=w+'px';if(i<current)center+=w;else if(Math.floor(current)===i)center+=w*(current-i);total+=w}
       let x=0;if(total>width+.5)x=Math.max(width-total,Math.min(0,width/2-center));
       track.style.transform='translate3d('+x+'px,0,0)';
-      const nearest=Math.max(0,Math.min(count-1,Math.round(current)));
-      if(nearest!==active)activateVideo(nearest);
     };
     const tick=()=>{
       const dt=Math.min(.05,gsap.ticker.deltaRatio()/60),factor=reduced?1:1-Math.exp(-cfg.ease*dt),previous=current;
@@ -1058,7 +1056,12 @@ document.addEventListener('DOMContentLoaded',()=>{
       if(diffMax<.05&&velocity<.01){current=target;for(let i=0;i<count;i++)currentWidths[i]=targetWidths[i];layout();gsap.ticker.remove(tick);ticking=false}
     };
     const wake=()=>{if(!ticking){ticking=true;gsap.ticker.add(tick)}};
-    const setTarget=i=>{target=Math.max(0,Math.min(count-1,i));wake()};
+    const setTarget=i=>{
+      target=Math.max(0,Math.min(count-1,i));
+      const nextActive=Math.max(0,Math.min(count-1,Math.round(target)));
+      if(nextActive!==active)activateVideo(nextActive);
+      wake();
+    };
     const indexAt=x=>{const local=x-viewport.getBoundingClientRect().left;let acc=0;for(let i=0;i<count;i++){if(local<=acc+currentWidths[i])return i;acc+=currentWidths[i]}return count-1};
     viewport.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||held!==null)return;const rect=viewport.getBoundingClientRect();setTarget(Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width))*(count-1))});
     viewport.addEventListener('click',e=>{if(dragging)return;const i=indexAt(e.clientX);held=held===i?null:i;if(held!==null)setTarget(i)});
