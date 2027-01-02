@@ -989,7 +989,11 @@ document.addEventListener('DOMContentLoaded',()=>{
       const item=items[index];
       const video=item?.querySelector('video');
       if(!video)return;
-      if(active>=0)items[active].removeAttribute('aria-current');
+      if(active>=0&&active!==index){
+        const previous=items[active].querySelector('video');
+        items[active].removeAttribute('aria-current');
+        if(previous)previous.loop=false;
+      }
       active=index;
       item.setAttribute('aria-current','true');
       video.muted=true;
