@@ -1032,29 +1032,17 @@ document.addEventListener('DOMContentLoaded',()=>{
         activateVideo(next);
       });
     });
-    let resumeAfterVisibility=false;
     const pauseAllVideos=()=>{
       items.forEach(item=>{
         const video=item.querySelector('video');
         if(!video)return;
         video.dataset.playRequested='';
-        if(!video.paused)video.pause();
+        if(!video.paused){
+          video.pause();
+          try{video.currentTime=0}catch(e){}
+        }
       });
     };
-    const visibilityObserver=new IntersectionObserver(entries=>{
-      const visible=entries.some(entry=>entry.isIntersecting);
-      if(!visible){
-        resumeAfterVisibility=items.some(item=>{
-          const video=item.querySelector('video');
-          return video&&!video.paused;
-        });
-        pauseAllVideos();
-      }else if(resumeAfterVisibility){
-        resumeAfterVisibility=false;
-        activateVideo(active);
-      }
-    },{threshold:0.05});
-    visibilityObserver.observe(root);
     const openWidth=()=>width*(narrow?cfg.openNarrow:cfg.open);
     const compute=(focus,extra=0)=>{
       const open=openWidth();
