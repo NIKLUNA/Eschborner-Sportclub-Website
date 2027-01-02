@@ -993,7 +993,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       active=index;
       item.setAttribute('aria-current','true');
       video.muted=true;
-      video.loop=true;
+      video.loop=false;
       if(video.paused&&video.dataset.playRequested!=='true'){
         video.dataset.playRequested='true';
         const playback=video.play();
@@ -1007,14 +1007,14 @@ document.addEventListener('DOMContentLoaded',()=>{
       video.addEventListener('loadeddata',()=>item.classList.add('is-frame-ready'),{once:true});
       video.addEventListener('playing',()=>item.classList.add('is-frame-ready'),{once:true});
       video.addEventListener('error',()=>item.classList.remove('is-frame-ready'));
-      video.loop=index!==count-1;
-      if(index===count-1){
-        video.addEventListener('ended',()=>{
-          held=null;
-          setTarget(0);
-          activateVideo(0);
-        });
-      }
+      video.loop=false;
+      video.addEventListener('ended',()=>{
+        if(index!==active)return;
+        const next=(index+1)%count;
+        held=null;
+        setTarget(next);
+        activateVideo(next);
+      });
     });
     const openWidth=()=>width*(narrow?cfg.openNarrow:cfg.open);
     const compute=(focus,extra=0)=>{
