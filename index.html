@@ -993,7 +993,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       active=index;
       item.setAttribute('aria-current','true');
       video.muted=true;
-      video.loop=false;
+      video.loop=true;
       if(video.paused&&video.dataset.playRequested!=='true'){
         video.dataset.playRequested='true';
         const playback=video.play();
@@ -1007,13 +1007,17 @@ document.addEventListener('DOMContentLoaded',()=>{
       video.addEventListener('loadeddata',()=>item.classList.add('is-frame-ready'),{once:true});
       video.addEventListener('playing',()=>item.classList.add('is-frame-ready'),{once:true});
       video.addEventListener('error',()=>item.classList.remove('is-frame-ready'));
-      video.loop=false;
-      video.addEventListener('ended',()=>{
-        if(index!==active)return;
-        const next=(index+1)%count;
-        held=null;
-        setTarget(next);
-        activateVideo(next);
+      video.loop=true;
+      video.addEventListener('timeupdate',()=>{
+        if(video.currentTime<0.5)video.dataset.advancePending='';
+        if(index!==active||video.dataset.advancePending==='true'||!Number.isFinite(video.duration)||video.duration<=0)return;
+        if(video.currentTime>=video.duration-0.4){
+          video.dataset.advancePending='true';
+          const next=(index+1)%count;
+          held=null;
+          setTarget(next);
+          activateVideo(next);
+        }
       });
     });
     const openWidth=()=>width*(narrow?cfg.openNarrow:cfg.open);
