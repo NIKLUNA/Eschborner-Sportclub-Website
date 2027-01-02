@@ -1022,8 +1022,14 @@ document.addEventListener('DOMContentLoaded',()=>{
       root.style.setProperty('--spine-panel',spine+'px');
       const available=Math.max(width,count*spine);
       const focused=Math.max(0,Math.min(count-1,Math.round(focus)));
-      for(let i=0;i<count;i++)targetWidths[i]=spine;
-      targetWidths[focused]=available-(count-1)*spine;
+      const hasLeft=focused>0,hasRight=focused<count-1;
+      const neighborCount=(hasLeft?1:0)+(hasRight?1:0);
+      const collapsedCount=count-1-neighborCount;
+      const focusedWidth=(available-collapsedCount*spine)/(1+neighborCount/3);
+      const neighborWidth=focusedWidth/3;
+      for(let i=0;i<count;i++){
+        targetWidths[i]=i===focused?focusedWidth:(Math.abs(i-focused)===1?neighborWidth:spine);
+      }
     };
     const layout=()=>{
       let total=0,center=0;
