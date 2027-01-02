@@ -992,15 +992,16 @@ document.addEventListener('DOMContentLoaded',()=>{
       if(active>=0&&active!==index){
         const previous=items[active].querySelector('video');
         items[active].removeAttribute('aria-current');
-        if(previous)previous.loop=false;
+        if(previous){
+          previous.pause();
+          previous.loop=true;
+        }
       }
       if(focusTimer!==null)window.clearTimeout(focusTimer);
       active=index;
       item.setAttribute('aria-current','true');
       video.muted=true;
       video.loop=true;
-      video.pause();
-      try{video.currentTime=0}catch(error){}
       video.dataset.playRequested='true';
       const playback=video.play();
       if(playback&&typeof playback.catch==='function')playback.catch(()=>{video.dataset.playRequested='';});
