@@ -1000,6 +1000,7 @@ document.addEventListener('DOMContentLoaded',()=>{
         }
       }
       if(focusTimer!==null)window.clearTimeout(focusTimer);
+      focusTimer=null;
       active=index;
       item.setAttribute('aria-current','true');
       video.muted=true;
@@ -1007,11 +1008,6 @@ document.addEventListener('DOMContentLoaded',()=>{
       video.dataset.playRequested='true';
       const playback=video.play();
       if(playback&&typeof playback.catch==='function')playback.catch(()=>{video.dataset.playRequested='';});
-      focusTimer=window.setTimeout(()=>{
-        if(active!==index)return;
-        held=null;
-        setTarget((index+1)%count);
-      },10000);
     };
     items.forEach((item,index)=>{
       const video=item.querySelector('video');
@@ -1051,7 +1047,22 @@ document.addEventListener('DOMContentLoaded',()=>{
       let diffMax=Math.abs(target-current);
       for(let i=0;i<count;i++){const diff=targetWidths[i]-currentWidths[i];currentWidths[i]+=diff*factor;diffMax=Math.max(diffMax,Math.abs(diff))}
       layout();
-      if(diffMax<.05&&velocity<.01){current=target;for(let i=0;i<count;i++)currentWidths[i]=targetWidths[i];layout();gsap.ticker.remove(tick);ticking=false}
+      if(diffMax<.05&&velocity<.01){
+        current=target;
+        for(let i=0;i<count;i++)currentWidths[i]=targetWidths[i];
+        layout();
+        gsap.ticker.remove(tick);
+        ticking=false;
+        if(active>=0&&focusTimer===null){
+          const focusedIndex=active;
+          focusTimer=window.setTimeout(()=>{
+            if(active!==focusedIndex)return;
+            focusTimer=null;
+            held=null;
+            setTarget((focusedIndex+1)%count);
+          },10000);
+        }
+      }
     };
     const wake=()=>{if(!ticking){ticking=true;gsap.ticker.add(tick)}};
     const setTarget=i=>{
@@ -1074,6 +1085,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     for(let i=0;i<count;i++)currentWidths[i]=targetWidths[i];
     layout();
     activateVideo(cfg.start);
+    wake();
   });
 });
 </script>
