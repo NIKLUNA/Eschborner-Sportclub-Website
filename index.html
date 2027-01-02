@@ -1004,24 +1004,15 @@ document.addEventListener('DOMContentLoaded',()=>{
       video.addEventListener('playing',revealFrame,{once:true});
     });
     const activateVideo=i=>{
-      items.forEach((item,index)=>{
-        const video=item.querySelector('video');
-        if(!video)return;
-        video.muted=true;
-        if(index===i){
-          if(video.paused&&video.dataset.playRequested!=='true'){
-            video.dataset.playRequested='true';
-            const playback=video.play();
-            if(playback&&typeof playback.catch==='function')playback.catch(()=>{video.dataset.playRequested='';});
-          }
-        }else{
-          video.dataset.playRequested='';
-          if(!video.paused){
-            video.pause();
-            try{video.currentTime=0}catch(e){}
-          }
-        }
-      });
+      const video=items[i]?.querySelector('video');
+      if(!video)return;
+      video.muted=true;
+      video.loop=true;
+      if(video.paused&&video.dataset.playRequested!=='true'){
+        video.dataset.playRequested='true';
+        const playback=video.play();
+        if(playback&&typeof playback.catch==='function')playback.catch(()=>{video.dataset.playRequested='';});
+      }
     };
     items.forEach((item,index)=>{
       const video=item.querySelector('video');
